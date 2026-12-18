@@ -1,0 +1,5 @@
+node_modules/
+dist/
+static/panel.js
+.env*
+!.env.example

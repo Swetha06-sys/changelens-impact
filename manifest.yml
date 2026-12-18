@@ -1,0 +1,62 @@
+modules:
+  jira:issuePanel:
+    - key: changelens-panel
+      title: ChangeLens
+      icon: resource:panel;lens.svg
+      resource: panel
+      resolver:
+        function: resolver
+  jira:issueAction:
+    - key: changelens-action
+      title: ChangeLens Impact Review
+      viewportSize: xlarge
+      resource: panel
+      resolver:
+        function: resolver
+  jira:projectPage:
+    - key: changelens-epic-report
+      title: ChangeLens Epic Reports
+      icon: resource:panel;lens.svg
+      layout: blank
+      resource: panel
+      resolver:
+        function: resolver
+  jira:globalPage:
+    - key: changelens-setup
+      title: ChangeLens Demo Setup
+      icon: resource:panel;lens.svg
+      resource: panel
+      resolver:
+        function: resolver
+  function:
+    - key: resolver
+      handler: index.handler
+resources:
+  - key: panel
+    path: static
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - read:page:confluence
+    - write:page:confluence
+    - read:space:confluence
+    - storage:app
+  external:
+    fetch:
+      backend:
+        - remote: gemini-api
+remotes:
+  - key: gemini-api
+    baseUrl: https://generativelanguage.googleapis.com
+    operations:
+      - fetch
+app:
+  id: ari:cloud:ecosystem::app/2f029425-4583-41ea-aa94-076512081dec
+  runtime:
+    name: nodejs24.x
+  compatibility:
+    jira:
+      required: true
+    confluence:
+      required: false

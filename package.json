@@ -1,0 +1,37 @@
+{
+  "name": "changelens",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "build": "esbuild ui/panel.js --bundle --minify --jsx=automatic --platform=browser --outfile=static/panel.js && esbuild src/index.js --bundle --platform=node --packages=external --outfile=dist/backend.cjs",
+    "test": "node --test tests/*.test.js",
+    "fixture": "node tests/demo.js",
+    "preview": "node scripts/preview.js",
+    "env:sync": "node scripts/sync-env.js",
+    "env:deploy": "node scripts/sync-env.js --deploy",
+    "lint": "eslint src ui tests scripts",
+    "typecheck": "tsc -p jsconfig.json"
+  },
+  "dependencies": {
+    "@forge/api": "^8.6.0",
+    "@forge/bridge": "^7.5.0",
+    "@forge/kvs": "^2.1.4",
+    "@forge/resolver": "^2.0.2",
+    "lucide-react": "^1.92.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@forge/cli": "^14.2.0",
+    "@types/node": "^24.19.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "esbuild": "^0.28.2",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.0",
+    "jsdom": "^31.3.0",
+    "prettier": "^3.10.3",
+    "typescript": "^7.0.2"
+  }
+}
