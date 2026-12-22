@@ -1,7 +1,7 @@
 # ChangeLens — Architecture & End-to-End Workflow
 
 **Product:** ChangeLens — evidence-backed engineering change-impact review across Jira and Confluence  
-**Findings:** Deterministic rules (no AI)  
+**Findings:** Deterministic rules (no AI) always run first; **AI-found gaps** follow automatically after analysis, shown in a separate, unverified section  
 **Assistant:** Optional AI explanations and ticket drafting through your own OpenAI-compatible key (Google Gemini)  
 **Platform:** Atlassian Forge (`nodejs24.x`), one declared outbound domain (`generativelanguage.googleapis.com`)  
 **UI stack:** React 19 + Lucide icons (Custom UI bundled with `esbuild`)
@@ -323,7 +323,7 @@ See [AI_SETUP.md](AI_SETUP.md) for the `.env` workflow and how to rotate the key
 
 | Area | Status |
 | --- | --- |
-| Rule engine, follow-up creation, duplicate and partial-failure handling | Automated tests (70 passing) and exercised in the live Jira site |
+| Rule engine, follow-up creation, duplicate and partial-failure handling | Automated tests (93 passing) and exercised in the live Jira site |
 | Placement as issue panel (toolbar button) and `•••` menu | Verified in the live Jira site |
 | AI request/response path | Tested against the live Gemini endpoint from a local script with fictional data: explain, draft and ask worked; "suggest extra risks" hit a transient provider 503 |
 | AI inside Jira (consent, buttons, Draft with AI) | **Suggest extra risks** confirmed working in the live Jira UI (owner screenshot). The consent used to be a checkbox at the bottom of the panel, which left Explain impact disabled; consent is now asked at the click (UI-tested). **Explain impact, Ask and Draft with AI** are not yet confirmed in the live UI |

@@ -2539,3 +2539,29 @@ a:hover {
 .cl-rv-fbody .cl-findings-list {
   margin-top: 0.4rem;
 }
+
+.cl-ai-gaps {
+  margin: 0.5rem 0 0;
+  padding-left: 1.1rem;
+  display: grid;
+  gap: 0.8rem;
+}
+.cl-ai-quotes {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0.4rem 0;
+}
+.cl-ai-quotes blockquote {
+  margin: 0;
+  padding: 0.4rem 0.6rem;
+  border-left: 3px solid var(--info-border);
+  background: var(--bg-subtle);
+  border-radius: 6px;
+  font-size: 0.84rem;
+  display: grid;
+  gap: 0.2rem;
+}
+.cl-ai-quotes q {
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}

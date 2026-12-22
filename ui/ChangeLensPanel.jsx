@@ -6,6 +6,7 @@ import { RULE_META } from "./rules.js";
 import {
   AlertTriangle,
   ArrowRight,
+  Bot,
   BookOpen,
   CheckCircle2,
   ChevronRight,
@@ -86,6 +87,7 @@ export function ChangeLensPanel({ onAfterMutation = undefined } = {}) {
   const [change, setChange] = useState(/** @type {any} */ (null));
   const [info, setInfo] = useState(/** @type {any} */ (null));
   const [changeLoaded, setChangeLoaded] = useState(false);
+  const [aiForRun, setAiForRun] = useState("");
   const ai = useAi();
 
   function handleAiDraft() {
@@ -168,6 +170,16 @@ export function ChangeLensPanel({ onAfterMutation = undefined } = {}) {
     };
   }, []);
 
+  // After a fresh analysis, ask the AI for deeper gaps. Consent is requested
+  // once per session, and the rule-based results never wait for it.
+  useEffect(() => {
+    if (!assessment || !ai.status?.enabled) return;
+    if (aiForRun === assessment.analyzedAt) return;
+    setAiForRun(assessment.analyzedAt);
+    ai.reset("gaps");
+    ai.request("gaps", "aiGaps");
+  }, [assessment, ai, aiForRun]);
+
   async function runAction(message, fn) {
     if (busy) return;
     flushSync(() => {
@@ -229,6 +241,7 @@ export function ChangeLensPanel({ onAfterMutation = undefined } = {}) {
           `${partial ? "Partial assessment" : "Assessment complete"} · ${findings.length} potential findings · ${unresolved} unable to verify`,
         );
         onAfterMutation?.();
+        setAiForRun("");
       },
     );
   }
@@ -244,13 +257,15 @@ export function ChangeLensPanel({ onAfterMutation = undefined } = {}) {
     }, 20);
   }
 
-  function handleOpenDraft(findingId) {
+  function handleOpenDraft(findingId, gap = undefined) {
     setActiveFindingId(findingId);
     setDraftError("");
     return runAction("Checking current evidence…", async () => {
       setDraftState(null);
       try {
-        const d = /** @type {any} */ (await invoke("draft", { findingId }));
+        const d = /** @type {any} */ (
+          await invoke("draft", { findingId, ...(gap ? { gap } : {}) })
+        );
         if ("outcome" in d) {
           setDraftState({ mode: "outcome", findingId, row: d.outcome });
           setStatusText(OUTCOME_MESSAGES[d.outcome.state]);
@@ -268,12 +283,17 @@ export function ChangeLensPanel({ onAfterMutation = undefined } = {}) {
         setDraftState({
           mode: "form",
           findingId,
+          gap,
           data: d,
           requestId: makeUuid(),
           defaultType: preferredType,
           defaultLink: preferredLink,
           summary: `Review ${d.check.source.title}`.slice(0, 255),
-          description: `${d.check.explanation}\n${d.check.action}\nChange: ${d.root.key} ${origin}${d.root.path}\nEvidence: ${origin}${d.check.source.path}`,
+          description: `${d.check.explanation}\n${d.check.action}\nChange: ${d.root.key} ${origin}${d.root.path}\nEvidence: ${origin}${d.check.source.path}${
+            d.check.quotes
+              ? `\nAI-found gap (unverified). Quotes:\n${d.check.quotes.map((q) => `- "${q.text}" (${origin}${q.path})`).join("\n")}`
+              : ""
+          }`,
         });
         setStatusText("Draft ready. No issue has been created.");
         scrollDraftIntoView();
@@ -305,6 +325,7 @@ export function ChangeLensPanel({ onAfterMutation = undefined } = {}) {
         const row = /** @type {any} */ (
           await invoke("create", {
             findingId: draftState.findingId,
+            ...(draftState.gap ? { gap: draftState.gap } : {}),
             requestId: draftState.requestId,
             version: draftState.data.version,
             summary: summaryVal,
@@ -494,23 +515,25 @@ export function ChangeLensPanel({ onAfterMutation = undefined } = {}) {
                 )}
                 <span>{busy ? "Creating in Jira…" : "Create follow-up"}</span>
               </button>
-              <button
-                type="button"
-                disabled={busy || !ai.canUse}
-                onClick={handleAiDraft}
-                title={
-                  ai.hint ||
-                  "Fill the summary and description from the cited sources"
-                }
-                className="cl-btn cl-btn-ghost"
-              >
-                {ai.busyKey.startsWith("draft:") ? (
-                  <Loader2 size={15} className="cl-spin" />
-                ) : (
-                  <Sparkles size={15} />
-                )}
-                <span>Draft with AI</span>
-              </button>
+              {!String(draftState.findingId).startsWith("ai:") && (
+                <button
+                  type="button"
+                  disabled={busy || !ai.canUse}
+                  onClick={handleAiDraft}
+                  title={
+                    ai.hint ||
+                    "Fill the summary and description from the cited sources"
+                  }
+                  className="cl-btn cl-btn-ghost"
+                >
+                  {ai.busyKey.startsWith("draft:") ? (
+                    <Loader2 size={15} className="cl-spin" />
+                  ) : (
+                    <Sparkles size={15} />
+                  )}
+                  <span>Draft with AI</span>
+                </button>
+              )}
               <button
                 type="button"
                 disabled={busy}
@@ -870,6 +893,223 @@ export function ChangeLensPanel({ onAfterMutation = undefined } = {}) {
     );
   }
 
+  const aiResult = /** @type {any} */ (/** @type {any} */ (ai.results).gaps);
+  const aiGaps = aiResult?.gaps ?? [];
+  const aiRunning = ai.busyKey === "gaps";
+
+  function renderAiGap(g, index) {
+    const id = g.findingId;
+    const disp = dispositions[id] || "needs_review";
+    const open = Boolean(expanded[id]);
+    const panelId = `ai-gap-details-${index}`;
+    const isOpeningThis = busy && activeFindingId === id;
+    return (
+      <React.Fragment key={id}>
+        <article className="cl-rv-finding is-review">
+          <div className="cl-rv-fhead">
+            <div className="cl-rv-ftext">
+              <div className="cl-rv-fbadges">
+                <span className="cl-badge cl-badge-info">
+                  <Bot size={12} aria-hidden="true" /> AI-found · unverified
+                </span>
+                <span className={`cl-disp-chip is-${disp}`}>
+                  {DISPOSITION_LABELS[disp]}
+                </span>
+              </div>
+              <h3>{g.title}</h3>
+              <p className="cl-finding-explanation">{g.detail}</p>
+              <span className="cl-rv-ref">
+                <FileText size={12} aria-hidden="true" />
+                <span>
+                  Quotes from {g.quotes.map((q) => q.ref).join(" and ")}
+                </span>
+              </span>
+            </div>
+            <button
+              type="button"
+              className="cl-btn cl-btn-ghost cl-rv-toggle"
+              aria-expanded={open}
+              aria-controls={panelId}
+              onClick={() => toggleFinding(id)}
+            >
+              <span>{open ? "Hide details" : "View details"}</span>
+              <ChevronRight
+                size={14}
+                aria-hidden="true"
+                className={`cl-chevron ${open ? "is-open" : ""}`}
+              />
+            </button>
+          </div>
+          {open && (
+            <div id={panelId} className="cl-rv-fbody">
+              <h4>Evidence (word-for-word quotes)</h4>
+              <div className="cl-ai-quotes">
+                {g.quotes.map((q) => (
+                  <blockquote key={q.ref}>
+                    <a
+                      href={origin + q.path}
+                      onClick={(e) => openSource(e, q.path)}
+                      className="cl-evidence-link"
+                    >
+                      <span>
+                        {q.ref} · {q.title}
+                      </span>
+                      <ExternalLink size={12} aria-hidden="true" />
+                    </a>
+                    <q>{q.text}</q>
+                  </blockquote>
+                ))}
+              </div>
+              <h4>Why the AI flagged it</h4>
+              <p>{g.detail}</p>
+              {g.reviewNote && (
+                <p>
+                  <small>Reviewer note: {g.reviewNote}</small>
+                </p>
+              )}
+              <h4>Suggested next step</h4>
+              <p>
+                {g.nextStep ||
+                  "Review the quoted sources and decide whether to act."}
+              </p>
+              <p className="cl-rv-note">
+                Found by AI, not by a rule. ChangeLens checked that both quotes
+                exist in their sources; confirm the conflict yourself.
+              </p>
+              <div className="cl-finding-actions">
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => handleOpenDraft(id, g)}
+                  className="cl-btn cl-btn-primary"
+                >
+                  {isOpeningThis ? (
+                    <Loader2 size={15} className="cl-spin" />
+                  ) : (
+                    <PlusCircle size={15} />
+                  )}
+                  <span>
+                    {isOpeningThis ? "Opening draft…" : "Create follow-up…"}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  disabled={busy}
+                  aria-pressed={disp === "reviewed"}
+                  title="Kept in this panel only; nothing is saved to Jira."
+                  onClick={() =>
+                    setDispositions((prev) => ({
+                      ...prev,
+                      [id]:
+                        prev[id] === "reviewed" ? "needs_review" : "reviewed",
+                    }))
+                  }
+                  className="cl-btn cl-btn-ghost"
+                >
+                  <CheckCircle2 size={15} />
+                  <span>
+                    {disp === "reviewed"
+                      ? "Mark needs review"
+                      : "Mark reviewed"}
+                  </span>
+                </button>
+              </div>
+              <p className="cl-rv-note">
+                Create follow-up opens a draft for you to edit. Nothing is
+                created in Jira until you confirm.
+              </p>
+            </div>
+          )}
+        </article>
+        {activeFindingId === id && renderDraftSection()}
+      </React.Fragment>
+    );
+  }
+
+  function renderAiGaps() {
+    if (!ai.status) return null;
+    if (!ai.status.enabled)
+      return (
+        <p className="cl-rv-note" role="note">
+          <Bot size={13} aria-hidden="true" /> AI gap analysis is off, so only
+          rule-based findings are shown.
+        </p>
+      );
+    const err = /** @type {any} */ (ai.errors).gaps;
+    const dropped = aiResult?.dropped;
+    const discarded = dropped
+      ? dropped.unverifiedQuotes + dropped.rejectedByReview
+      : 0;
+    return (
+      <section className="cl-findings-section" aria-label="AI-found gaps">
+        <div className="cl-findings-head">
+          <h2>
+            AI-found gaps{aiResult && !aiRunning ? ` (${aiGaps.length})` : ""}
+          </h2>
+          <span className="cl-subtle-caption">
+            Found by AI, not by rules. Unverified suggestions
+          </span>
+        </div>
+        <AiConsentPrompt ai={ai} forKey="gaps" />
+        {aiRunning && (
+          <div className="cl-rv-loading" role="status">
+            <Loader2 size={18} className="cl-spin" aria-hidden="true" />
+            <span>
+              AI is comparing the change with its linked sources for deeper
+              gaps…
+            </span>
+          </div>
+        )}
+        {err && !aiRunning && (
+          <div className="cl-gap-alert" role="alert">
+            <AlertTriangle size={15} aria-hidden="true" />
+            <span>{err} Rule-based findings above are unaffected.</span>
+            <button
+              type="button"
+              className="cl-btn cl-btn-ghost"
+              disabled={busy || !ai.canUse}
+              onClick={() => ai.request("gaps", "aiGaps")}
+            >
+              <RefreshCw size={14} aria-hidden="true" />
+              <span>Retry AI analysis</span>
+            </button>
+          </div>
+        )}
+        {aiResult && !aiRunning && (
+          <>
+            <p className="cl-coverage-meta">
+              {aiGaps.length
+                ? aiResult.reviewed
+                  ? "A second AI pass reviewed each gap. "
+                  : "Not independently reviewed. "
+                : ""}
+              ChangeLens checked that every quote appears word for word in its
+              source
+              {discarded
+                ? `; ${dropped.unverifiedQuotes} suggestion(s) with unmatched quotes and ${dropped.rejectedByReview} rejected on review were discarded`
+                : ""}
+              . These are suggestions to confirm yourself, not verified
+              findings.
+            </p>
+            {aiResult.note && (
+              <p className="cl-coverage-meta">{aiResult.note}</p>
+            )}
+            {aiGaps.length ? (
+              <div className="cl-findings-list">
+                {aiGaps.map((g, i) => renderAiGap(g, i))}
+              </div>
+            ) : (
+              <p>
+                No additional gaps are supported by word-for-word quotes from
+                two sources.
+              </p>
+            )}
+          </>
+        )}
+      </section>
+    );
+  }
+
   function renderStateOfFindings() {
     const noSources = !assessment.checks.length;
     return (
@@ -887,7 +1127,9 @@ export function ChangeLensPanel({ onAfterMutation = undefined } = {}) {
               ? "Incomplete verification"
               : noSources
                 ? "Nothing to check yet"
-                : "No findings in the sources checked"}
+                : aiGaps.length || aiRunning
+                  ? "No rule-based findings"
+                  : "No findings in the sources checked"}
           </h3>
           <p>
             {partial
@@ -1084,6 +1326,12 @@ export function ChangeLensPanel({ onAfterMutation = undefined } = {}) {
                     <dd>{assessment.counts.jira}</dd>
                   </div>
                 )}
+                {ai.status?.enabled && (
+                  <div className={aiGaps.length ? "is-warn" : ""}>
+                    <dt>AI-found gaps</dt>
+                    <dd>{aiRunning ? "…" : aiGaps.length}</dd>
+                  </div>
+                )}
                 <div>
                   <dt>Sources checked</dt>
                   <dd>{assessment.counts.jira + assessment.counts.page}</dd>
@@ -1128,6 +1376,8 @@ export function ChangeLensPanel({ onAfterMutation = undefined } = {}) {
                 </div>
               </div>
             )}
+
+            {renderAiGaps()}
 
             <AiSection
               ai={ai}
@@ -1350,7 +1600,9 @@ export function ChangeLensPanel({ onAfterMutation = undefined } = {}) {
         )}
       </section>
 
-      {(!activeFindingId || !findings.some((f) => f.id === activeFindingId)) &&
+      {(!activeFindingId ||
+        (!findings.some((f) => f.id === activeFindingId) &&
+          !aiGaps.some((g) => g.findingId === activeFindingId))) &&
         renderDraftSection()}
 
       <footer className="cl-footer">

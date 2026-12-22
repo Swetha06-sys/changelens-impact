@@ -43,6 +43,7 @@ async function mount({
   context = undefined,
   analyzeFirst = true,
   module = "",
+  aiConsent = "auto",
   invokes = {},
 } = {}) {
   const dom = new JSDOM(fs.readFileSync("static/index.html", "utf8"), {
@@ -95,6 +96,14 @@ async function mount({
           answer: "Check the plan first.",
           citations: cite,
         };
+      if (name === "aiGaps")
+        return {
+          kind: "gaps",
+          reviewed: true,
+          calls: 2,
+          dropped: { unverifiedQuotes: 0, rejectedByReview: 0 },
+          gaps: [],
+        };
       if (name === "aiRisks") return { kind: "risks", risks: [] };
       throw new Error("Unexpected invocation " + name);
     },
@@ -121,6 +130,29 @@ async function mount({
       ),
     button: (re, root = doc) => t.buttons(re, root)[0],
     articles: () => [...doc.querySelectorAll("article")],
+    aiDone: () => {
+      const sec = doc.querySelector('[aria-label="AI-found gaps"]');
+      return Boolean(
+        sec &&
+        !sec.querySelector(".cl-rv-loading") &&
+        !sec.querySelector('[role="alertdialog"]') &&
+        (sec.querySelector(".cl-coverage-meta") ||
+          sec.querySelector('[role="alert"]')),
+      );
+    },
+    // The AI step that follows an analysis: confirm consent, wait for the result.
+    settleAi: async () => {
+      if (!doc.querySelector('[aria-label="AI-found gaps"]')) return;
+      await until(
+        () => doc.querySelector('[role="alertdialog"]') || t.aiDone(),
+        "AI step",
+      );
+      const send = [...doc.querySelectorAll("button")].find((b) =>
+        /Send and continue/.test(b.textContent),
+      );
+      if (send) send.click();
+      await until(() => t.aiDone(), "AI result");
+    },
     settled: async () => {
       await until(() => !doc.querySelector("#analyze")?.disabled, "idle");
     },
@@ -134,6 +166,7 @@ async function mount({
         "analysis",
       );
       await t.settled();
+      if (aiConsent === "auto") await t.settleAi();
     },
     close: () => window.close(),
   };

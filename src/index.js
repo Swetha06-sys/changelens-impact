@@ -6,7 +6,7 @@ import { assess, readFailure, changeContext } from "./assessment";
 import { prepare, createFollowup, retryLink } from "./followup";
 import { inspectSeedTargets, executeSeed } from "./seeder";
 import { buildEpicReport, seedDemoEpics } from "./epic-report";
-import { runAi, status as aiStatus } from "./ai";
+import { runAi, runGaps, status as aiStatus } from "./ai";
 import { validId } from "./domain";
 
 const store = {
@@ -74,7 +74,7 @@ function defineGlobal(name, run) {
 define("analyze", (_, id) => assess(adapter, id));
 define("context", (_, id) => changeContext(adapter, id));
 define("draft", (actor, id, p) =>
-  prepare(adapter, actor, id, p.findingId, store),
+  prepare(adapter, actor, id, p.findingId, store, p.gap),
 );
 define("create", (actor, id, p) =>
   createFollowup(adapter, store, actor, id, p),
@@ -94,6 +94,7 @@ define("aiDraft", (_, id, p) =>
   runAi(aiDeps(id), "draft", { findingId: p.findingId }),
 );
 define("aiRisks", (_, id) => runAi(aiDeps(id), "risks"));
+define("aiGaps", (_, id) => runGaps(aiDeps(id)));
 define("aiAsk", (_, id, p) =>
   runAi(aiDeps(id), "ask", { question: p.question, findingId: p.findingId }),
 );

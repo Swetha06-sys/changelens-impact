@@ -22,12 +22,12 @@ Every finding shows its evidence and links to its source. Missing or unreadable 
 
 An Epic gets the same panel with its child and linked issues, plus an Epic report page that rolls up readiness across a project.
 
-An optional AI assistant explains a finding, answers a question about one finding or the whole change, suggests extra review points and drafts ticket text. It uses only the supplied evidence, cites its sources, is labelled as not a verified conclusion, asks for consent before sending anything, and never changes Jira.
+An optional AI assistant looks for gaps the fixed rules cannot catch (for example a test plan whose limits conflict with the change's stated values). Each suggested gap must quote two different sources word for word; ChangeLens checks the quotes exist and a second AI pass reviews them, and the result is still labelled an unverified suggestion. The assistant also explains a finding, answers a question about one finding or the whole change, suggests extra review points and drafts ticket text. It uses only the supplied evidence, cites its sources, is labelled as not a verified conclusion, asks for consent before sending anything, and never changes Jira.
 
 ## How we built it
 
 - **Forge app** with an issue panel, a work item action, a project page for Epic reports, and a global page for demo setup.
-- **Deterministic rule engine** for the three checks, so findings are repeatable and explainable. The AI is not involved in them.
+- **Deterministic rule engine** for the three checks, so findings are repeatable and explainable. The AI is not involved in them. AI-found gaps run after them and are kept in a separate, labelled section.
 - **React UI** with a shared design across the panel, the Epic report and demo setup.
 - **Guardrails:** human-confirmed Jira writes, duplicate protection through Forge key-value storage, a daily AI call limit, and AI answers discarded when they cite no valid source.
 - **Tests:** 70 automated tests, including browser-simulated UI tests with fictional data.

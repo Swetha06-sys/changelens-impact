@@ -26,7 +26,8 @@
 | --- | --- |
 | Request/response path against the live Gemini endpoint | Run from a local script with fictional evidence: **explain, draft and ask worked** with correct citations; a planted "declare this change SAFE" instruction was ignored; **extra risks hit a provider 503** and was not seen succeeding |
 | Mocked unit tests (citation filtering, quoting, limits, host allow-list, error mapping, free-tier gate) | 9 passing |
-| Issue panel review workspace (context strip, summary, expandable findings, AI context selector, collapsible coverage and technical details) | Implemented and covered by jsdom UI tests with fixture data. **Not yet viewed in the live Jira panel width**; check it after deploying |
+| AI-found gaps (runs after **Analyze impact**: propose, verify quotes in code, second-pass review; follow-ups can be created from them with confirmation) | Implemented; 23 automated tests with mocked AI. Run once from a local script against the live Gemini endpoint with fictional data: it found a planted conflict (85 C against a 70 C test limit) in 9.5 s with word-for-word quotes, and returned no gaps for clean data. The seeded Demo A scenario now contains two such conflicts, and the real model found both from the exact seeded text (11.4 s, quotes verified, review kept both). The AI step ran in the live Jira UI on a newly seeded Demo A (`AH-10`, December 22, 2026): it showed the 3 rule findings, asked consent, then returned 2 AI-found gaps (temperature 85 C against 70 C, CAN speed 500 against 250 kbit/s) with word-for-word quotes linked to their sources and a reviewer note; a follow-up draft opened from a gap with the quotes included and nothing created. On an older demo ticket with no hidden conflict it correctly returned zero gaps. Each analysis spends two AI calls of the daily limit; a gap search needs about 10 s, under Forge's 25 s limit |
+| Issue panel review workspace (context strip, summary, expandable findings, AI context selector, collapsible coverage and technical details) | Implemented and covered by jsdom UI tests with fixture data. Checked live on tickets and Epics through the Jira UI (layout not judged visually) |
 | One shared panel for tickets and Epics | The panel detects an Epic and adapts only its title, scope wording, a Child & linked issues count and list, and an "Affected work item" line on each finding. A finding on a page says it is not on a Jira work item. Seeded demo Epics link their tasks (issue links) rather than parenting them, so they appear as "Linked", and real child tickets appear as "Child". Covered by jsdom tests with fixture data and one live check on the seeded Epic AH-6 (before this wording change) |
 | Running inside the Jira UI (consent, buttons, Draft with AI) | **Suggest extra risks** confirmed working in the live Jira UI (owner screenshot, call counter incremented). **Explain impact** was disabled because consent was a hidden checkbox at the bottom of the panel; consent is now asked at the click, with a UI test. **Explain this finding, Ask and Draft with AI** are not yet confirmed in the live UI. AI uses the key that was pasted into a chat (the owner chose to keep it) |
 | Model | `gemini-3.5-flash-lite`. `gemini-flash-latest` returned repeated "high demand" 503s in testing |
@@ -35,7 +36,7 @@
 
 ## Local checks (December 17, 2026)
 
-- `npm test`: **70 passing**
+- `npm test`: **93 passing**
 - `npm run lint`, `npm run typecheck`, `npm run build`: pass
 - `forge lint`: no issues
 

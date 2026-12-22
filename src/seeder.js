@@ -196,8 +196,9 @@ const SCENARIO_CATALOG = [
     badge: "CLASSIC SPEC DEMO · 3 FINDINGS",
     title: "Battery Cooling Sensor (Rev A → Rev B)",
     pitch:
-      "Original spec scenario: outdated Confluence test plan (Rev A), outdated approved decision (Rev A), and an unassigned Jira validation task.",
-    expected: "3 Findings (Ownership + Test Plan + Prior Decision)",
+      "Original spec scenario: outdated Confluence test plan (Rev A), outdated approved decision (Rev A), and an unassigned Jira validation task. Also hides two deeper conflicts (temperature limit, CAN speed) that only the AI step can catch.",
+    expected:
+      "3 rule findings (Ownership + Test Plan + Prior Decision), plus AI-found gaps: the change allows 85 C but the plan tests to 70 C, and the CAN speed differs (500 vs 250 kbit/s)",
     component: "Battery Cooling Sensor",
     currentRev: "A",
     proposedRev: "B",
@@ -207,6 +208,14 @@ const SCENARIO_CATALOG = [
     decisionTitle: "Battery cooling sensor revision decision",
     validationSummary: "Validate battery cooling sensor interface",
     rootSummary: "Replace battery cooling sensor revision A with revision B",
+    rootNotes: [
+      "Maximum coolant temperature: 85 C",
+      "Sensor interface: CAN bus at 500 kbit/s",
+    ],
+    planNotes: [
+      "Test limit: coolant temperature up to 70 C",
+      "Interface under test: CAN bus at 250 kbit/s",
+    ],
     assignToActor: false,
     classic: true,
   },

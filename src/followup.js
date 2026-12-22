@@ -1,6 +1,58 @@
 const { createHash } = require("node:crypto");
 const { assess } = require("./assessment");
-const { sourcePath, validId, validKey } = require("./domain");
+const {
+  sourcePath,
+  validId,
+  validKey,
+  gapId,
+  SOURCE_PATH,
+} = require("./domain");
+const isAiGap = (id) => typeof id === "string" && id.startsWith("ai:");
+// An AI-suggested gap is not a rule result, so rebuild a check-shaped record
+// from the gap the reviewer saw, and refuse anything that was altered.
+function aiCheck(findingId, gap) {
+  const quotes = Array.isArray(gap?.quotes) ? gap.quotes : [];
+  if (
+    !gap ||
+    typeof gap.title !== "string" ||
+    typeof gap.detail !== "string" ||
+    gapId(gap) !== findingId
+  )
+    throw new Error("This AI-suggested gap changed. Run the analysis again.");
+  if (
+    quotes.length !== 2 ||
+    quotes.some(
+      (q) =>
+        typeof q?.title !== "string" ||
+        typeof q?.text !== "string" ||
+        !SOURCE_PATH.test(String(q?.path)),
+    )
+  )
+    throw new Error(
+      "This AI-suggested gap has an invalid source. Run the analysis again.",
+    );
+  return {
+    id: findingId,
+    rule: "AI_SUGGESTED_GAP",
+    status: "finding",
+    severity: "review",
+    explanation: gap.detail.slice(0, 500),
+    action:
+      typeof gap.nextStep === "string" && gap.nextStep.trim()
+        ? gap.nextStep.slice(0, 300)
+        : "Review the quoted sources and decide whether to act.",
+    source: {
+      id: "ai",
+      title: quotes[1].title.slice(0, 200),
+      path: quotes[1].path,
+    },
+    quotes: quotes.map((q) => ({
+      title: q.title.slice(0, 200),
+      path: q.path,
+      text: q.text.slice(0, 320),
+    })),
+  };
+}
 const digest = (value) =>
   createHash("sha256").update(JSON.stringify(value)).digest("hex");
 const unknown = {
@@ -11,11 +63,11 @@ const unknown = {
 function operationKey(actor, rootId, findingId) {
   return `followup:${digest([actor, rootId, findingId])}`;
 }
-async function prepare(api, actor, rootId, findingId, store) {
+async function prepare(api, actor, rootId, findingId, store, gap = undefined) {
   const a = await assess(api, rootId);
-  const check = a.checks.find(
-    (c) => c.id === findingId && c.status === "finding",
-  );
+  const check = isAiGap(findingId)
+    ? aiCheck(findingId, gap)
+    : a.checks.find((c) => c.id === findingId && c.status === "finding");
   if (!check)
     throw new Error("Finding changed or access was lost. Re-analyze.");
   const key = operationKey(actor, rootId, findingId);
@@ -67,7 +119,7 @@ async function createFollowup(api, store, actor, rootId, p) {
     throw new Error(
       "Review the draft and confirm a valid summary and description.",
     );
-  const draft = await prepare(api, actor, rootId, p.findingId, store);
+  const draft = await prepare(api, actor, rootId, p.findingId, store, p.gap);
   if (draft.outcome) return draft.outcome;
   if (
     draft.version !== p.version ||
@@ -121,7 +173,10 @@ async function createFollowup(api, store, actor, rootId, p) {
 async function retryLink(api, store, actor, rootId, p) {
   if (p.confirm !== true) throw new Error("Confirm link repair.");
   const assessment = await assess(api, rootId);
-  if (!assessment.checks.some((c) => c.id === p.findingId))
+  if (
+    !isAiGap(p.findingId) &&
+    !assessment.checks.some((c) => c.id === p.findingId)
+  )
     throw new Error("Source is no longer verifiable.");
   const key = operationKey(actor, rootId, p.findingId),
     row = await store.get(key);

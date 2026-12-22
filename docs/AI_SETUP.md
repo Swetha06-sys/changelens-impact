@@ -9,6 +9,7 @@ The AI assistant is **optional**. With no key set, ChangeLens makes no AI calls 
 | Action | Where | Writes to Jira? |
 |---|---|---|
 | Explain this finding | AI assistant section, with a finding selected (or **Ask AI** on a finding) | No |
+| **AI-found gaps** | Runs automatically after **Analyze impact**, once you confirm the consent prompt (re-analyzing runs it again) | No. Read-only; uses **two** AI calls (propose, then review), both counted against the daily limit. Each gap must quote two different sources word for word, and ChangeLens checks the quotes exist. |
 | Suggest extra risks | AI assistant section, with "The entire change" selected | No |
 | Ask a question | AI assistant section, about the entire change or one selected finding | No |
 | Draft with AI | Inside the follow-up form | No. It only fills the editable fields. A ticket is created only when you click **Create follow-up**. |

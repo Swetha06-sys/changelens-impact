@@ -1,5 +1,6 @@
 // Only inspect whole documents in the supported subset. A partial parse could
 // hide a second, conflicting revision later in the same document.
+const { createHash } = require("node:crypto");
 const MAX_TEXT = 32000;
 const blocks = new Set([
   "doc",
@@ -177,7 +178,27 @@ function changeSummary(text) {
     proposedRevision: revision(text, "proposed revision"),
   };
 }
+// A stable id for an AI-suggested gap, derived from its title and quotes.
+function gapId(gap) {
+  const parts = [
+    String(gap?.title ?? ""),
+    ...(Array.isArray(gap?.quotes) ? gap.quotes : []).map((q) =>
+      String(q?.text ?? ""),
+    ),
+  ];
+  return (
+    "ai:" +
+    createHash("sha256")
+      .update(JSON.stringify(parts))
+      .digest("hex")
+      .slice(0, 24)
+  );
+}
+const SOURCE_PATH =
+  /^\/(browse\/[A-Z][A-Z0-9_]*-[1-9]\d*|wiki\/pages\/viewpage\.action\?pageId=[1-9]\d{0,18})$/;
 module.exports = {
+  gapId,
+  SOURCE_PATH,
   adfText,
   values,
   field,

@@ -40,9 +40,18 @@ export function useAi() {
     setBusyKey(key);
     setErrors((e) => ({ ...e, [key]: "" }));
     try {
-      const result = await invoke(fn, payload);
+      const result = /** @type {any} */ (await invoke(fn, payload));
       setResults((r) => ({ ...r, [key]: result }));
-      setStatus((s) => (s ? { ...s, usedToday: (s.usedToday || 0) + 1 } : s));
+      setStatus((s) =>
+        s
+          ? {
+              ...s,
+              usedToday:
+                (s.usedToday || 0) +
+                (typeof result?.calls === "number" ? result.calls : 1),
+            }
+          : s,
+      );
       return result;
     } catch (e) {
       setErrors((x) => ({
@@ -69,6 +78,15 @@ export function useAi() {
       return null;
     }
     return runThen(key, fn, payload, after);
+  }
+
+  function reset(key) {
+    setResults((r) => {
+      const next = { ...r };
+      delete next[key];
+      return next;
+    });
+    setErrors((e) => ({ ...e, [key]: "" }));
   }
 
   function confirmPending() {
@@ -98,6 +116,7 @@ export function useAi() {
     errors,
     run,
     request,
+    reset,
     confirmPending,
     cancelPending,
     hint,

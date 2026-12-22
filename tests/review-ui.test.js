@@ -232,7 +232,7 @@ test("Loading and error states: shows progress, a retryable error, and writes no
   }
 });
 
-test("Ask AI selects the finding as context, asks consent once, and sends the finding with the question", async () => {
+test("Ask AI selects the finding as context and sends the finding with the question, with consent already given at analysis", async () => {
   const t = await mount();
   try {
     const row = await expand(t, /Test plan revision differs/);
@@ -261,13 +261,12 @@ test("Ask AI selects the finding as context, asks consent once, and sends the fi
     setValue("What should I check first?");
     await t.until(() => !t.button(/^Ask$/).disabled, "ask enabled");
     t.button(/^Ask$/).click();
-    await t.until(() => t.doc.querySelector('[role="alertdialog"]'), "consent");
-    assert.ok(
-      !t.calls.some((c) => c.name === "aiAsk"),
-      "nothing sent before consent",
-    );
-    t.button(/Send and continue/).click();
     await t.until(() => t.calls.some((c) => c.name === "aiAsk"), "ask sent");
+    assert.equal(
+      t.doc.querySelector('[role="alertdialog"]'),
+      null,
+      "consent was already given when the analysis started the AI step",
+    );
     const sent = t.calls.find((c) => c.name === "aiAsk").payload;
     assert.equal(sent.findingId, select.value);
     assert.equal(sent.question, "What should I check first?");
@@ -312,16 +311,22 @@ test("Ask AI selects the finding as context, asks consent once, and sends the fi
 });
 
 test("Cancelling consent sends nothing, and AI-off disables AI without hiding findings", async () => {
-  const t = await mount();
+  const t = await mount({ aiConsent: "pending" });
   try {
-    t.button(/Suggest extra risks/).click();
     await t.until(() => t.doc.querySelector('[role="alertdialog"]'), "consent");
+    assert.ok(
+      !t.calls.some((c) => c.name === "aiGaps"),
+      "nothing is sent before consent",
+    );
     t.button(/^Cancel$/, t.doc.querySelector('[role="alertdialog"]')).click();
     await t.until(
       () => !t.doc.querySelector('[role="alertdialog"]'),
       "dismissed",
     );
-    assert.ok(!t.calls.some((c) => c.name === "aiRisks"));
+    assert.ok(
+      !t.calls.some((c) => c.name === "aiGaps" || c.name === "aiRisks"),
+    );
+    assert.equal(t.articles().length, 3, "rule findings are unaffected");
   } finally {
     t.close();
   }
