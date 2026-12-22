@@ -7,6 +7,16 @@ const { fixture, doc } = require("../tests/fixtures");
 const { assess, changeContext } = require("../src/assessment");
 const { adfText, field, values } = require("../src/domain");
 const { prepare, createFollowup, retryLink } = require("../src/followup");
+const { runAi, runGaps, status: aiStatus } = require("../src/ai");
+
+// Optional AI settings for the local preview only; never printed.
+const aiEnv = {};
+if (fs.existsSync(".env")) {
+  for (const line of fs.readFileSync(".env", "utf8").split(/\r?\n/)) {
+    const m = /^([A-Z_]+)=(.*)$/.exec(line.trim());
+    if (m) aiEnv[m[1]] = m[2];
+  }
+}
 
 const activity = new AsyncLocalStorage();
 const port = Number(process.env.CHANGELENS_PREVIEW_PORT || 4173);
@@ -48,7 +58,14 @@ function buildScenario(scenario) {
     `Proposed Revision: ${proposedRev}`,
     "Confluence Page ID: 11",
     "Confluence Page ID: 12",
+    ...(clean
+      ? []
+      : [
+          "Maximum coolant temperature: 85 C",
+          "Sensor interface: CAN bus at 500 kbit/s",
+        ]),
   );
+  data.issues["1"].fields.labels = ["changelens-demo-seed"];
   data.issues["2"].fields.summary = clean
     ? "Validate cabin pressure sensor revision C"
     : "Validate battery cooling sensor interface";
@@ -76,6 +93,12 @@ function buildScenario(scenario) {
         `Artifact Type: Test Plan`,
         `Component: ${component}`,
         `Referenced Revision: ${rev}`,
+        ...(clean
+          ? []
+          : [
+              "Test limit: coolant temperature up to 70 C",
+              "Interface under test: CAN bus at 250 kbit/s",
+            ]),
       ),
     );
   }
@@ -425,7 +448,32 @@ async function main() {
           ],
           ["api/create", () => createFollowup(f.api, f.store, actor, root, p)],
           ["api/retryLink", () => retryLink(f.api, f.store, actor, root, p)],
+          ["api/aiStatus", () => aiStatus({ env: aiEnv, store: f.store })],
+          ["api/aiGaps", () => runGaps(aiDeps())],
+          [
+            "api/aiExplain",
+            () => runAi(aiDeps(), "explain", { findingId: p.findingId }),
+          ],
+          [
+            "api/aiDraft",
+            () => runAi(aiDeps(), "draft", { findingId: p.findingId }),
+          ],
+          ["api/aiRisks", () => runAi(aiDeps(), "risks")],
+          [
+            "api/aiAsk",
+            () =>
+              runAi(aiDeps(), "ask", {
+                question: p.question,
+                findingId: p.findingId,
+              }),
+          ],
         ]);
+        const aiDeps = () => ({
+          env: aiEnv,
+          store: f.store,
+          fetchFn: fetch,
+          assess: () => assess(f.api, root, { withEvidence: true }),
+        });
         if (actions.has(resource)) {
           const events = [];
           try {

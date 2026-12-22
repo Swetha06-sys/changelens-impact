@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>ChangeLens demo stage</title>
+<style>
+  :root { --indigo:#6366f1; --indigo2:#818cf8; --cyan:#22d3ee; --amber:#fbbf24; --red:#f87171; --green:#34d399; --ink:#0a0f24; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--ink); }
+  body { font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif; color: #f8fafc; }
+  #stage { position: relative; width: 1920px; height: 1080px; overflow: hidden; }
+  #bg { position: absolute; inset: 0; }
+  .scene { position: absolute; inset: 0; opacity: 0; }
+  .abs { position: absolute; }
+  .head { position: absolute; left: 80px; top: 52px; right: 80px; }
+  .step { display: inline-block; font-size: 22px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--indigo2); }
+  .head h2 { font-size: 58px; font-weight: 800; letter-spacing: -.02em; margin-top: 6px; }
+  .head p { font-size: 28px; color: #94a3b8; margin-top: 6px; }
+  .win { position: absolute; }
+  .win .inner { overflow: hidden; border-radius: 22px; background: #fff; box-shadow: 0 30px 80px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.08); position: relative; }
+  .win img { position: absolute; max-width: none; display: block; }
+  .hl { position: absolute; border: 5px solid var(--amber); border-radius: 16px; box-shadow: 0 0 0 9999px rgba(10,15,36,0), 0 0 28px rgba(251,191,36,.65); pointer-events: none; opacity: 0; }
+  .hl.red { border-color: var(--red); box-shadow: 0 0 28px rgba(248,113,113,.6); }
+  .hl.green { border-color: var(--green); box-shadow: 0 0 28px rgba(52,211,153,.6); }
+  .lab { position: absolute; white-space: nowrap; padding: 8px 18px; border-radius: 999px; background: var(--amber); color: #1c1400; font-size: 26px; font-weight: 800; opacity: 0; box-shadow: 0 8px 24px rgba(0,0,0,.4); }
+  .lab.red { background: var(--red); color: #2a0707; }
+  .lab.green { background: var(--green); color: #022014; }
+  .chip { display: inline-block; padding: 10px 22px; border-radius: 999px; background: rgba(129,140,248,.16); border: 1.5px solid rgba(129,140,248,.45); color: #c7d2fe; font-size: 26px; font-weight: 600; }
+  .card { position: absolute; border-radius: 24px; padding: 30px 34px; background: linear-gradient(160deg, rgba(30,41,90,.85), rgba(17,24,58,.92)); border: 1.5px solid rgba(129,140,248,.35); box-shadow: 0 24px 60px rgba(0,0,0,.45); }
+  .card .k { font-size: 21px; letter-spacing: .12em; text-transform: uppercase; font-weight: 700; color: var(--indigo2); }
+  .card .t { font-size: 32px; font-weight: 700; margin-top: 10px; line-height: 1.2; }
+  .card .s { font-size: 26px; color: #94a3b8; margin-top: 8px; }
+  .badge { position: absolute; padding: 8px 20px; border-radius: 999px; font-size: 26px; font-weight: 800; }
+  .badge.red { background: var(--red); color: #2a0707; }
+  .badge.green { background: var(--green); color: #022014; }
+  #caption { position: absolute; left: 0; right: 0; bottom: 46px; display: flex; justify-content: center; pointer-events: none; }
+  #caption span { max-width: 1560px; text-align: center; padding: 14px 34px; border-radius: 18px; background: rgba(6,10,28,.82); border: 1px solid rgba(255,255,255,.1); font-size: 38px; line-height: 1.3; font-weight: 600; opacity: 0; }
+  #bar { position: absolute; left: 0; bottom: 0; height: 6px; background: linear-gradient(90deg, var(--indigo), var(--cyan)); }
+  svg.lines { position: absolute; inset: 0; width: 1920px; height: 1080px; overflow: visible; }
+  .big { font-weight: 800; letter-spacing: -.02em; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="bg"></div>
+  <div id="scenes"></div>
+  <div id="caption"><span></span></div>
+  <div id="bar"></div>
+</div>
+<script>
+(() => {
+  const TL = window.TIMELINE; // [{id,start,dur,text}]
+  const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+  const outCubic = (x) => 1 - Math.pow(1 - x, 3);
+  const inOut = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+  const lin = (x) => x;
+  const seg = (p, a, b, f = outCubic) => f(clamp((p - a) / (b - a)));
+  const win = (p, a, b, f = 0.04) => Math.min(clamp((p - a) / f), clamp((b - p) / f));
+  const T = (el, o = {}) => {
+    el.style.opacity = o.o ?? 1;
+    el.style.transform = `translate(${o.x || 0}px,${o.y || 0}px) scale(${o.s ?? 1})`;
+  };
+  const el = (html, parent) => {
+    const d = document.createElement("div");
+    d.innerHTML = html.trim();
+    const n = d.firstElementChild;
+    parent.appendChild(n);
+    return n;
+  };
+  const LOGO = (s) => `<svg width="${s}" height="${s}" viewBox="0 0 64 64"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#818cf8"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs><circle cx="28" cy="28" r="18" fill="none" stroke="url(#lg)" stroke-width="7"/><line x1="41" y1="41" x2="56" y2="56" stroke="url(#lg)" stroke-width="8" stroke-linecap="round"/><path d="M28 17l3.2 7.8L39 28l-7.8 3.2L28 39l-3.2-7.8L17 28l7.8-3.2z" fill="#fff"/></svg>`;
+
+  // crop helper: shows region (x,y,w,h) of an asset at display width dw
+  function mkCrop(parent, { src, W, x, y, w, h, dw, left, top }) {
+    const k = dw / w;
+    const dh = h * k;
+    const root = el(`<div class="win abs" style="left:${left}px;top:${top}px;width:${dw}px;height:${dh}px"><div class="inner" style="width:${dw}px;height:${dh}px"><img src="${src}" style="width:${W * k}px;left:${-x * k}px;top:${-y * k}px"></div></div>`, parent);
+    return {
+      root, dw, dh,
+      box(bx, by, bw, bh, label, cls = "", labelPos = "above") {
+        const b = el(`<div class="hl ${cls}" style="left:${(bx - x) * k - 8}px;top:${(by - y) * k - 8}px;width:${bw * k + 16}px;height:${bh * k + 16}px"></div>`, root);
+        let l = null;
+        if (label) {
+          const mid = (by - y) * k + (bh * k) / 2 - 22;
+          const pos = {
+            above: `left:${(bx - x) * k}px;top:${(by - y) * k - 62}px`,
+            below: `left:${(bx - x) * k}px;top:${(by - y) * k + bh * k + 22}px`,
+            right: `left:${(bx - x + bw) * k + 24}px;top:${mid}px`,
+            left: `right:${dw - (bx - x) * k + 24}px;top:${mid}px`,
+            inright: `right:${dw - (bx - x + bw) * k + 250}px;top:${mid}px`,
+          }[labelPos];
+          l = el(`<div class="lab ${cls}" style="${pos}">${label}</div>`, root);
+        }
+        return { show(a, s = 1) { b.style.opacity = a; b.style.transform = `scale(${0.96 + 0.04 * s})`; if (l) { l.style.opacity = a; l.style.transform = `translateY(${(1 - a) * 10}px)`; } } };
+      },
+    };
+  }
+  const head = (parent, n, title, sub) => el(`<div class="head"><span class="step">Step ${n}</span><h2>${title}</h2><p>${sub}</p></div>`, parent);
+
+  const scenes = {};
+
+  // ---- S1 Title
+  scenes.s1 = (root) => {
+    const logo = el(`<div class="abs" style="left:810px;top:230px;width:300px;height:300px;display:flex;justify-content:center">${LOGO(300)}</div>`, root);
+    const name = el(`<div class="abs big" style="left:0;right:0;top:560px;text-align:center;font-size:140px">ChangeLens</div>`, root);
+    const sub = el(`<div class="abs" style="left:0;right:0;top:730px;text-align:center;font-size:44px;color:#a5b4fc;font-weight:600">Engineering change impact review</div>`, root);
+    const chips = el(`<div class="abs" style="left:0;right:0;top:820px;text-align:center;display:flex;gap:18px;justify-content:center"><span class="chip">Jira</span><span class="chip">Confluence</span><span class="chip">Atlassian Forge</span></div>`, root);
+    return (p) => {
+      T(logo, { o: seg(p, 0, 0.25), s: 0.6 + 0.4 * seg(p, 0, 0.3), y: (1 - seg(p, 0, 0.3)) * 30 });
+      T(name, { o: seg(p, 0.12, 0.4), y: (1 - seg(p, 0.12, 0.4)) * 40 });
+      T(sub, { o: seg(p, 0.3, 0.55), y: (1 - seg(p, 0.3, 0.55)) * 30 });
+      T(chips, { o: seg(p, 0.5, 0.75), y: (1 - seg(p, 0.5, 0.75)) * 24 });
+    };
+  };
+
+  // ---- S2 Problem
+  scenes.s2 = (root) => {
+    head(root, 1, "One change, many places", "Everything linked to a revision change has to stay in sync.");
+    const change = el(`<div class="card" style="left:470px;top:230px;width:980px;height:170px"><div class="k">Jira change · DEMO-1</div><div class="t">Replace battery cooling sensor revision A with revision B</div></div>`, root);
+    const revA = el(`<div class="badge red" style="left:1300px;top:242px;font-size:30px">Rev A</div>`, root);
+    const revB = el(`<div class="badge green" style="left:1300px;top:242px;font-size:30px">Rev B</div>`, root);
+    const defs = [
+      { x: 100, k: "Confluence · Test plan", t: "Battery cooling sensor validation plan", bad: "Still Rev A" },
+      { x: 700, k: "Confluence · Approved decision", t: "Battery cooling sensor revision decision", bad: "Still Rev A" },
+      { x: 1300, k: "Jira · Validation task", t: "DEMO-2: Validate battery cooling sensor interface", bad: "No owner" },
+    ];
+    const svg = el(`<svg class="lines" viewBox="0 0 1920 1080"></svg>`, root);
+    const cards = defs.map((d) => {
+      const c = el(`<div class="card" style="left:${d.x}px;top:560px;width:520px;height:210px"><div class="k">${d.k}</div><div class="t">${d.t}</div></div>`, root);
+      const b = el(`<div class="badge red" style="left:${d.x + 26}px;top:520px">${d.bad}</div>`, root);
+      const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      path.setAttribute("d", `M960 400 C960 480 ${d.x + 260} 480 ${d.x + 260} 560`);
+      path.setAttribute("fill", "none"); path.setAttribute("stroke", "#818cf8"); path.setAttribute("stroke-width", "3"); path.setAttribute("stroke-dasharray", "10 8");
+      svg.appendChild(path);
+      return { c, b, path };
+    });
+    const q = el(`<div class="abs big" style="left:0;right:0;top:850px;text-align:center;font-size:64px;color:#fde68a">Who checks every one of them?</div>`, root);
+    return (p) => {
+      T(change, { o: seg(p, 0.05, 0.2), y: (1 - seg(p, 0.05, 0.2)) * 30 });
+      const sw = seg(p, 0.14, 0.3, inOut);
+      T(revA, { o: 1 - sw, x: 0, y: -sw * 14 }); T(revB, { o: sw, y: (1 - sw) * 14 });
+      cards.forEach((o, i) => {
+        const a = 0.3 + i * 0.12;
+        const v = seg(p, a, a + 0.1);
+        T(o.c, { o: v, y: (1 - v) * 50, s: 0.94 + 0.06 * v });
+        o.path.style.opacity = v;
+        o.path.setAttribute("stroke-dashoffset", -p * 140);
+        const bv = seg(p, 0.64 + i * 0.05, 0.72 + i * 0.05, (x) => x);
+        T(o.b, { o: outCubic(bv), y: (1 - outCubic(bv)) * -10, s: 0.8 + 0.2 * outCubic(bv) });
+      });
+      T(q, { o: seg(p, 0.82, 0.92), y: (1 - seg(p, 0.82, 0.92)) * 24 });
+    };
+  };
+
+  // ---- S3 Analyze
+  scenes.s3 = (root) => {
+    head(root, 2, "One click on the Jira issue", "A Forge issue panel. Read-only analysis, run as the signed-in user.");
+    const c = mkCrop(root, { src: "../assets/01-start.png", W: 2018, x: 0, y: 150, w: 2018, h: 900, dw: 1500, left: 210, top: 215 });
+    const k = 1500 / 2018;
+    const hPanel = c.box(0, 358, 2018, 72, "Jira issue panel (Forge)", "", "inright");
+    const hBtn = c.box(76, 886, 298, 80, "Analyze impact", "green", "right");
+    const hLinks = c.box(1018, 168, 962, 122, "Linked issues + Confluence pages", "", "below");
+    const hUser = c.box(1760, 372, 226, 42, "Runs as the user", "green", "below");
+    const cur = el(`<svg class="abs" width="44" height="44" viewBox="0 0 24 24" style="left:0;top:0;filter:drop-shadow(0 4px 6px rgba(0,0,0,.5))"><path d="M4 2l16 9-7 2-3 7z" fill="#fff" stroke="#111" stroke-width="1.3"/></svg>`, root);
+    const ripple = el(`<div class="abs" style="width:80px;height:80px;border-radius:50%;border:5px solid #818cf8;opacity:0"></div>`, root);
+    const bx = 210 + (225) * k, by = 215 + (926 - 150) * k;
+    return (p) => {
+      T(c.root, { o: seg(p, 0, 0.1) });
+      hPanel.show(win(p, 0.08, 0.3, 0.06));
+      const mv = seg(p, 0.28, 0.46, inOut);
+      const cx = 1300 + (bx - 1300) * mv, cy = 800 + (by - 800) * mv;
+      T(cur, { o: seg(p, 0.25, 0.3) * (1 - seg(p, 0.85, 0.92)), x: cx, y: cy, s: p > 0.5 && p < 0.54 ? 0.85 : 1 });
+      const rp = clamp((p - 0.5) / 0.1);
+      ripple.style.left = `${bx - 40}px`; ripple.style.top = `${by - 40}px`;
+      T(ripple, { o: rp > 0 && rp < 1 ? 1 - rp : 0, s: 0.4 + rp * 1.4 });
+      hBtn.show(win(p, 0.4, 0.56, 0.05));
+      hLinks.show(win(p, 0.58, 0.8, 0.05));
+      hUser.show(win(p, 0.8, 1.02, 0.05));
+    };
+  };
+
+  // ---- S4 Rule findings
+  scenes.s4 = (root) => {
+    head(root, 3, "Deterministic rule findings", "Same inputs, same results. No AI involved.");
+    const c = mkCrop(root, { src: "../assets/03-after-analyze.png", W: 2018, x: 0, y: 1108, w: 2018, h: 797, dw: 1500, left: 210, top: 250 });
+    const h1 = c.box(30, 1176, 1958, 222, "Test plan still on Rev A", "red", "inright");
+    const h3 = c.box(30, 1668, 1958, 226, "Decision still on Rev A", "red", "inright");
+    const h2 = c.box(30, 1424, 1958, 222, "Validation task has no owner", "red", "inright");
+    const tag = el(`<div class="abs" style="left:1360px;top:182px"><span class="chip" style="background:rgba(52,211,153,.16);border-color:rgba(52,211,153,.5);color:#a7f3d0">Rule-based · no AI</span></div>`, root);
+    return (p) => {
+      T(c.root, { o: seg(p, 0, 0.12), y: (1 - seg(p, 0, 0.12)) * 40 });
+      T(tag, { o: seg(p, 0.05, 0.2) });
+      h1.show(win(p, 0.27, 0.52)); h3.show(win(p, 0.52, 0.75)); h2.show(win(p, 0.75, 1.02));
+    };
+  };
+
+  // ---- S5 Evidence
+  scenes.s5 = (root) => {
+    head(root, 4, "Evidence for every finding", "Why it was flagged, what to do, and a link to the source.");
+    const c = mkCrop(root, { src: "../assets/04-finding-open.png", W: 1944, x: 0, y: 0, w: 1944, h: 1038, dw: 1250, left: 70, top: 235 });
+    const he = c.box(32, 275, 1888, 308, "", "");
+    const hs = c.box(32, 840, 460, 56, "", "green");
+    const hn = c.box(32, 725, 700, 80, "", "green");
+    const side = el(`<div class="abs" style="left:1400px;top:300px;width:460px"></div>`, root);
+    const rows = ["Component", "Revision A vs. B", "Source page", "Next step"].map((t, i) => el(`<div style="font-size:34px;font-weight:700;margin-bottom:34px;display:flex;align-items:center;gap:18px"><span style="width:16px;height:16px;border-radius:50%;background:var(--indigo2);display:inline-block"></span>${t}</div>`, side));
+    return (p) => {
+      T(c.root, { o: seg(p, 0, 0.12), y: (1 - seg(p, 0, 0.12)) * 40 });
+      he.show(win(p, 0.22, 0.6)); hs.show(win(p, 0.6, 0.78)); hn.show(win(p, 0.78, 1.02));
+      const act = [win(p, 0.22, 0.42, 0.04), win(p, 0.4, 0.6, 0.04), win(p, 0.6, 0.78, 0.04), win(p, 0.78, 1.02, 0.04)];
+      rows.forEach((r, i) => T(r, { o: 0.35 + 0.65 * act[i], x: act[i] * 14, s: 1 + 0.04 * act[i] }));
+    };
+  };
+
+  // ---- S6 AI gaps
+  scenes.s6 = (root) => {
+    const hd = head(root, 5, "Optional AI-found gaps", "Found by AI, not by rules. Shown as unverified suggestions.");
+    // consent
+    const consent = mkCrop(root, { src: "../assets/03-after-analyze.png", W: 2018, x: 0, y: 1975, w: 2018, h: 280, dw: 1500, left: 210, top: 330 });
+    const hc = consent.box(60, 2132, 310, 76, "User must consent first", "green", "right");
+    // pipeline
+    const steps = [
+      ["1", "AI proposes a gap", "with word-for-word quotes"],
+      ["2", "ChangeLens verifies", "every quote exists in its source"],
+      ["3", "A second AI pass", "reviews the gap"],
+      ["4", "Shown as unverified", "you confirm it yourself"],
+    ];
+    const pipe = el(`<div class="abs" style="left:0;top:0;width:1920px;height:1080px"></div>`, root);
+    const sc = steps.map((s, i) => {
+      const c = el(`<div class="card" style="left:${90 + i * 450}px;top:380px;width:400px;height:300px"><div class="big" style="font-size:80px;color:var(--cyan)">${s[0]}</div><div class="t">${s[1]}</div><div class="s">${s[2]}</div></div>`, pipe);
+      return c;
+    });
+    // gap card
+    const gap = mkCrop(root, { src: "../assets/06-ai-gaps-open.png", W: 1944, x: 0, y: 118, w: 1944, h: 880, dw: 1250, left: 70, top: 235 });
+    const hq = gap.box(32, 390, 1888, 215, "Quotes copied word for word", "red", "inright");
+    const hb = gap.box(32, 130, 262, 44, "AI-found · unverified", "", "right");
+    const side = el(`<div class="abs" style="left:1390px;top:330px;width:480px"><div style="font-size:30px;color:#94a3b8;font-weight:600">Change says</div><div class="big" style="font-size:88px;color:var(--green)">85 C</div><div style="font-size:30px;color:#94a3b8;font-weight:600;margin-top:26px">Test plan says</div><div class="big" style="font-size:88px;color:var(--red)">70 C</div></div>`, root);
+    return (p) => {
+      const intro = win(p, 0, 0.12, 0.03);
+      T(hd, { o: 1 });
+      const cv = win(p, 0.1, 0.3, 0.04);
+      T(consent.root, { o: cv, y: (1 - cv) * 30 }); hc.show(win(p, 0.15, 0.3, 0.04));
+      const pv = win(p, 0.27, 0.6, 0.04);
+      T(pipe, { o: pv });
+      sc.forEach((c, i) => { const a = 0.28 + i * 0.075; const v = seg(p, a, a + 0.05); T(c, { o: 0.25 + 0.75 * v, y: (1 - v) * 30, s: 0.95 + 0.05 * v }); c.style.borderColor = v > 0.5 ? "#22d3ee" : ""; });
+      const gv = seg(p, 0.58, 0.66);
+      T(gap.root, { o: gv, y: (1 - gv) * 40 });
+      T(side, { o: seg(p, 0.64, 0.74), x: (1 - seg(p, 0.64, 0.74)) * 30 });
+      hq.show(win(p, 0.68, 0.88)); hb.show(win(p, 0.88, 1.02));
+    };
+  };
+
+  // ---- S7 Follow-up
+  scenes.s7 = (root) => {
+    head(root, 6, "Act with a human-confirmed follow-up", "Draft, edit, confirm. Nothing is written until you click.");
+    const c = mkCrop(root, { src: "../assets/08-followup-form.png", W: 1944, x: 0, y: 0, w: 1944, h: 886, dw: 1300, left: 310, top: 240 });
+    const k = 1300 / 1944;
+    const hDraft = c.box(1660, 55, 245, 43, "Draft · not created yet", "", "left");
+    const hDup = c.box(430, 52, 260, 48, "Duplicate protection", "green", "right");
+    const toast = el(`<div class="abs" style="left:610px;top:864px;padding:12px 30px;border-radius:18px;background:#052e22;border:2px solid var(--green);color:#a7f3d0;font-size:32px;font-weight:700;box-shadow:0 20px 50px rgba(0,0,0,.5)">Created and linked to this change.</div>`, root);
+    const cur = el(`<svg class="abs" width="44" height="44" viewBox="0 0 24 24" style="left:0;top:0;filter:drop-shadow(0 4px 6px rgba(0,0,0,.5))"><path d="M4 2l16 9-7 2-3 7z" fill="#fff" stroke="#111" stroke-width="1.3"/></svg>`, root);
+    const bx = 310 + 179 * k, by = 240 + 818 * k;
+    return (p) => {
+      T(c.root, { o: seg(p, 0, 0.12), y: (1 - seg(p, 0, 0.12)) * 40 });
+      hDraft.show(win(p, 0.2, 0.4, 0.05));
+      const mv = seg(p, 0.38, 0.5, inOut);
+      T(cur, { o: seg(p, 0.36, 0.4) * (1 - seg(p, 0.8, 0.9)), x: 1500 + (bx - 1500) * mv, y: 900 + (by - 900) * mv, s: p > 0.5 && p < 0.53 ? 0.85 : 1 });
+      const t = seg(p, 0.52, 0.58);
+      T(toast, { o: t * (1 - seg(p, 0.7, 0.76)), y: (1 - t) * 30 });
+      hDup.show(win(p, 0.62, 1.02, 0.05));
+    };
+  };
+
+  // ---- S8 Trust
+  scenes.s8 = (root) => {
+    head(root, 7, "Trust is the design", "Guardrails you can verify in the product.");
+    const defs = [
+      ["The AI never writes to Jira", "Only a human-confirmed follow-up creates anything.", 0.12],
+      ["Quotes must exist in the source", "Every AI quote is checked word for word.", 0.3],
+      ["Unreadable means “Unable to verify”", "Never reported as a pass.", 0.5],
+      ["Never certifies a change as safe", "Findings support human engineering review.", 0.78],
+    ];
+    const cs = defs.map((d, i) => {
+      const x = 100 + (i % 2) * 870, y = 270 + Math.floor(i / 2) * 300;
+      const c = el(`<div class="card" style="left:${x}px;top:${y}px;width:830px;height:250px"><div style="display:flex;align-items:center;gap:20px"><svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg><div class="t" style="margin-top:0;font-size:36px">${d[0]}</div></div><div class="s" style="margin-top:22px;font-size:30px">${d[1]}</div></div>`, root);
+      return { c, at: d[2] };
+    });
+    return (p) => cs.forEach((o) => { const v = seg(p, o.at, o.at + 0.08); T(o.c, { o: v, y: (1 - v) * 40, s: 0.95 + 0.05 * v }); });
+  };
+
+  // ---- S9 Outro
+  scenes.s9 = (root) => {
+    const logo = el(`<div class="abs" style="left:870px;top:150px;width:180px;height:180px">${LOGO(180)}</div>`, root);
+    const name = el(`<div class="abs big" style="left:0;right:0;top:350px;text-align:center;font-size:110px">ChangeLens</div>`, root);
+    const tag = el(`<div class="abs" style="left:200px;right:200px;top:520px;text-align:center;font-size:56px;font-weight:700;color:#c7d2fe;line-height:1.25">Catch what an engineering change leaves behind, before it ships.</div>`, root);
+    const chips = el(`<div class="abs" style="left:0;right:0;top:760px;text-align:center;display:flex;gap:18px;justify-content:center"><span class="chip">Built on Atlassian Forge</span><span class="chip">Codegeist 2026</span></div>`, root);
+    const url = el(`<div class="abs" style="left:0;right:0;top:850px;text-align:center;font-size:30px;color:#94a3b8">github.com/Swetha06-sys/changelens-impact</div>`, root);
+    return (p) => {
+      T(logo, { o: seg(p, 0, 0.2), s: 0.7 + 0.3 * seg(p, 0, 0.25) });
+      T(name, { o: seg(p, 0.1, 0.3), y: (1 - seg(p, 0.1, 0.3)) * 30 });
+      T(tag, { o: seg(p, 0.25, 0.5), y: (1 - seg(p, 0.25, 0.5)) * 30 });
+      T(chips, { o: seg(p, 0.55, 0.75) });
+      T(url, { o: seg(p, 0.65, 0.85) });
+    };
+  };
+
+  // ---- Build
+  const scenesRoot = document.getElementById("scenes");
+  const live = TL.map((s) => {
+    const root = el(`<div class="scene"></div>`, scenesRoot);
+    return { ...s, root, update: scenes[s.id](root) };
+  });
+  const total = TL[TL.length - 1].start + TL[TL.length - 1].dur;
+  const cap = document.querySelector("#caption span");
+  const bg = document.getElementById("bg");
+  const bar = document.getElementById("bar");
+  // captions: sentence slices proportional to length
+  const slices = [];
+  TL.forEach((s) => {
+    const parts = s.text.split(/(?<=[.?!])\s+/).filter(Boolean);
+    const sum = parts.reduce((a, b) => a + b.length, 0);
+    let t = s.start + 0.1;
+    const span = s.dur - 0.2;
+    parts.forEach((txt) => { const d = (txt.length / sum) * span; slices.push({ txt, a: t, b: t + d }); t += d; });
+  });
+
+  window.TOTAL = total;
+  window.renderAt = (t) => {
+    const gx = 30 + 20 * Math.sin(t / 7), gy = 20 + 15 * Math.cos(t / 9);
+    bg.style.background = `radial-gradient(900px 700px at ${gx}% ${gy}%, rgba(99,102,241,.35), transparent 60%), radial-gradient(900px 700px at ${85 - gx / 3}% ${90 - gy}%, rgba(34,211,238,.16), transparent 60%), linear-gradient(180deg,#0a0f24,#0d1233)`;
+    live.forEach((s) => {
+      const inside = t >= s.start && t < s.start + s.dur;
+      if (!inside) { s.root.style.opacity = 0; s.root.style.display = "none"; return; }
+      s.root.style.display = "block";
+      const fade = Math.min(clamp((t - s.start) / 0.3), clamp((s.start + s.dur - t) / 0.3));
+      s.root.style.opacity = fade;
+      s.update(clamp((t - s.start) / s.dur));
+    });
+    const c = slices.find((x) => t >= x.a && t < x.b);
+    if (c) { if (cap.textContent !== c.txt) cap.textContent = c.txt; cap.style.opacity = Math.min(clamp((t - c.a) / 0.15), clamp((c.b - t) / 0.15)); } else cap.style.opacity = 0;
+    bar.style.width = `${(t / total) * 1920}px`;
+  };
+  window.ready = Promise.all([...document.images].map((i) => (i.complete ? 1 : new Promise((r) => (i.onload = i.onerror = r)))));
+  window.renderAt(0);
+})();
+</script>
+</body>
+</html>

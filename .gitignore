@@ -3,3 +3,11 @@ dist/
 static/panel.js
 .env*
 !.env.example
+
+# raw screenshots and the layout script behind docs/images (may show account details)
+docs/images/raw/
+
+# demo video build output and generated voice files
+demo/out/
+demo/audio/
+demo/audio-placeholder/

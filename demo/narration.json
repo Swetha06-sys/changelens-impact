@@ -1,0 +1,47 @@
+[
+  {
+    "id": "s1",
+    "title": "Title",
+    "text": "ChangeLens. A change impact review, built on Atlassian Forge."
+  },
+  {
+    "id": "s2",
+    "title": "Problem",
+    "text": "In engineering, one change touches many places. A sensor moves from revision A to revision B in Jira. But the test plan, the approved decision, and the validation task live in other tickets and Confluence pages. Someone has to read them all, by hand, to find what was left behind."
+  },
+  {
+    "id": "s3",
+    "title": "Analyze",
+    "text": "ChangeLens adds a panel right on the Jira issue. One click on Analyze, and it reads the linked issues and Confluence pages the user can already access."
+  },
+  {
+    "id": "s4",
+    "title": "Rule findings",
+    "text": "Three deterministic rules run first. No AI involved. Here, the test plan still references revision A. The approved decision still references revision A. And the linked validation task has no owner."
+  },
+  {
+    "id": "s5",
+    "title": "Evidence",
+    "text": "Open a finding to see exactly why it was flagged: the component, both revisions, the source page, and a suggested next step."
+  },
+  {
+    "id": "s6",
+    "title": "AI-found gaps",
+    "text": "Then, optionally, ChangeLens asks Gemini to look for gaps the rules cannot. Nothing is sent until the user consents. The AI proposes a gap with word for word quotes. ChangeLens checks that every quote really appears in its source, and a second AI pass reviews it. Here it caught a conflict: the change says eighty-five degrees, while the test plan only goes to seventy. It is labelled unverified, found by AI, not by a rule."
+  },
+  {
+    "id": "s7",
+    "title": "Follow-up",
+    "text": "To act, create a follow-up. You review the draft, and nothing is written to Jira until you confirm. Duplicate protection stops the same follow-up being created twice."
+  },
+  {
+    "id": "s8",
+    "title": "Trust",
+    "text": "Trust is the design. The AI never writes to Jira. Quotes must exist in the source. Anything ChangeLens cannot read is reported as unable to verify, never as a pass. And it never certifies a change as safe."
+  },
+  {
+    "id": "s9",
+    "title": "Outro",
+    "text": "ChangeLens. Catch what an engineering change leaves behind, before it ships."
+  }
+]

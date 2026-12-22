@@ -2565,3 +2565,9 @@ a:hover {
   color: var(--text-primary);
   overflow-wrap: anywhere;
 }
+
+.cl-rv .cl-key-chip:not(:empty) {
+  background: #ccfbf1;
+  border-color: #5eead4;
+  color: #0f5e56;
+}
