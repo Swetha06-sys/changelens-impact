@@ -113,7 +113,7 @@ export function DemoSeeder({
           <div className="cl-eyebrow-row">
             <span className="cl-brand-chip">
               <Sparkles size={13} aria-hidden="true" />
-              ChangeLens
+              ImpactTrail
             </span>
           </div>
           <h1>Demo setup.</h1>
@@ -164,7 +164,7 @@ export function DemoSeeder({
       </header>
 
       <section className="cl-surface cl-rv-start" aria-label="About demo setup">
-        <h2>Create fictional demo items to try ChangeLens</h2>
+        <h2>Create fictional demo items to try ImpactTrail</h2>
         <p>
           Each scenario creates linked Jira issues and Confluence pages, all
           labelled <code>changelens-demo-seed</code>. Nothing is created until
@@ -222,7 +222,7 @@ export function DemoSeeder({
           {outcome.rootList?.length > 0 && (
             <p className="cl-coverage-meta">
               AI assistant is ready on these items. Open one and click the
-              ChangeLens button next to Create (or ••• → ChangeLens Impact
+              ImpactTrail button next to Create (or ••• → ImpactTrail Impact
               Review), click Analyze impact, expand a finding, click Ask AI,
               then Explain this finding. AI runs only on these demo items;
               rule-based findings work without it.

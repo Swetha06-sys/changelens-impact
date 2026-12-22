@@ -1,0 +1,13 @@
+[
+  { "id": "l1", "text": "Meet Priya, a systems engineer. She's about to approve a change in Jira: swap the battery cooling sensor from revision A to revision B. One question before she signs off. What did this change leave behind?" },
+  { "id": "l2", "text": "She opens ImpactTrail AI right inside the issue and clicks Analyze. Watch the telemetry on the right. It reads the linked issue and both Confluence pages, as Priya, with her own permissions. Live." },
+  { "id": "l3", "text": "Three findings, from deterministic rules. No AI. The test plan still points at revision A. The decision hasn't been updated. And the validation task has no owner." },
+  { "id": "l4", "text": "Open a finding and the evidence is right there: the component, both revisions, the source page, and a suggested next step." },
+  { "id": "l5", "text": "Now the optional part. Priya can ask the AI for gaps the rules can't see, but nothing leaves the app until she says yes." },
+  { "id": "l6a", "text": "She says yes. The AI proposes a gap and must quote the source word for word. ImpactTrail AI verifies every quote exists, and a second AI pass reviews it." },
+  { "id": "l6b", "text": "And there it is. The change says eighty-five degrees. The test plan only goes to seventy. A conflict the rules couldn't see, labelled unverified. Found by AI, not by a rule." },
+  { "id": "l7", "text": "To act, Priya creates a follow-up. She reviews the draft, and only when she confirms is anything written to Jira." },
+  { "id": "l8", "text": "Created and linked. That receipt on the right is the duplicate guard: the same follow-up can never be created twice." },
+  { "id": "l9", "text": "Now she assigns an owner and updates the test plan to revision B. Re-analyze. Three findings become two, then one. In real time." },
+  { "id": "l10", "text": "And if a source can't be read? Say she loses access to the test plan. ImpactTrail AI never guesses and never says pass. It says: unable to verify." }
+]

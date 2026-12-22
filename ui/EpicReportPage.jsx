@@ -133,7 +133,7 @@ export function EpicReportPage({
         setError(res.repair || "Partial failure while creating demo Epics.");
       } else {
         setSeedNotice(
-          `Created ${res.epics.length} demo Epics (${res.created.length} linked Jira and Confluence items) using issue type "${res.epicTypeName}". AI assistant is ready on these demo Epics: open one and click the ChangeLens button next to Create (or ••• → ChangeLens Impact Review), click Analyze impact, expand a finding, click Ask AI, then Explain this finding.`,
+          `Created ${res.epics.length} demo Epics (${res.created.length} linked Jira and Confluence items) using issue type "${res.epicTypeName}". AI assistant is ready on these demo Epics: open one and click the ImpactTrail button next to Create (or ••• → ImpactTrail Impact Review), click Analyze impact, expand a finding, click Ask AI, then Explain this finding.`,
         );
         setShowSeeder(false);
       }
@@ -498,7 +498,7 @@ export function EpicReportPage({
               <p className="cl-rv-note">
                 Create follow-up opens a draft for you to edit. Nothing is
                 created in Jira until you confirm. For AI explanations, open the
-                Epic and use its ChangeLens button.
+                Epic and use its ImpactTrail button.
               </p>
             </div>
           )}
@@ -734,7 +734,7 @@ export function EpicReportPage({
           <div className="cl-eyebrow-row">
             <span className="cl-brand-chip">
               <Sparkles size={13} aria-hidden="true" />
-              ChangeLens
+              ImpactTrail
             </span>
             {report?.selectedProject && (
               <span className="cl-key-chip">
@@ -797,7 +797,7 @@ export function EpicReportPage({
           <div className="cl-section-header">
             <div>
               <span className="cl-kicker">PLAIN-ENGLISH GUIDE</span>
-              <h2>How ChangeLens evaluates Epics</h2>
+              <h2>How ImpactTrail evaluates Epics</h2>
             </div>
             <button
               type="button"
@@ -1132,7 +1132,7 @@ export function EpicReportPage({
         <span>
           Epic reports scan up to 10 Epics per run and up to 12 child or linked
           Jira issues and 12 Confluence pages per Epic, using your current-user
-          permissions. Findings support release review; ChangeLens never
+          permissions. Findings support release review; ImpactTrail never
           approves an Epic or certifies safety.
         </span>
       </footer>

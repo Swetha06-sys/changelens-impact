@@ -243,13 +243,13 @@ test("Free-tier refusal on a non-demo item is explained, not hidden", async () =
     invokes: {
       aiGaps: async () => {
         throw new Error(
-          "Free-tier AI is limited to ChangeLens demo items (label changelens-demo-seed).",
+          "Free-tier AI is limited to ImpactTrail demo items (label changelens-demo-seed).",
         );
       },
     },
   });
   try {
-    assert.match(t.text(), /Free-tier AI is limited to ChangeLens demo items/);
+    assert.match(t.text(), /Free-tier AI is limited to ImpactTrail demo items/);
     assert.equal(t.articles().length, 3);
   } finally {
     t.close();

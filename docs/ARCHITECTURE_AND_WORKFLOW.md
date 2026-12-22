@@ -1,6 +1,6 @@
-# ChangeLens — Architecture & End-to-End Workflow
+# ImpactTrail — Architecture & End-to-End Workflow
 
-**Product:** ChangeLens — evidence-backed engineering change-impact review across Jira and Confluence  
+**Product:** ImpactTrail — evidence-backed engineering change-impact review across Jira and Confluence  
 **Findings:** Deterministic rules (no AI) always run first; **AI-found gaps** follow automatically after analysis, shown in a separate, unverified section  
 **Assistant:** Optional AI explanations and ticket drafting through your own OpenAI-compatible key (Google Gemini)  
 **Platform:** Atlassian Forge (`nodejs24.x`), one declared outbound domain (`generativelanguage.googleapis.com`)  
@@ -12,18 +12,18 @@
 
 In large engineering organizations, a component revision, API migration, schema change or program release lives in a **Jira Epic or change ticket**, while its **requirements**, **validation workstreams**, **test plans** and **architecture decisions (`ADR` / `RFC` / `ARB`)** live in separate Jira child/linked issues and Confluence pages.
 
-ChangeLens answers one question before sign-off: **what still needs a decision, and who owns the next step?**
+ImpactTrail answers one question before sign-off: **what still needs a decision, and who owns the next step?**
 
 It has two layers:
 
 | Layer | Uses AI? | Purpose |
 | --- | --- | --- |
 | **Rule engine** (`src/domain.js`, `src/assessment.js`) | **No** | Finds verifiable gaps: test plan on an older revision, approved decision on an older revision, validation ticket with no assignee. Every finding cites its source. |
-| **AI assistant** (`src/ai.js`) | **Yes, optional, off without a key** | Explains why a finding matters, suggests extra review points, answers questions, and drafts follow-up ticket text. Cites only sources ChangeLens supplied. Never writes to Jira. |
+| **AI assistant** (`src/ai.js`) | **Yes, optional, off without a key** | Explains why a finding matters, suggests extra review points, answers questions, and drafts follow-up ticket text. Cites only sources ImpactTrail supplied. Never writes to Jira. |
 
-ChangeLens operates at two levels:
+ImpactTrail operates at two levels:
 
-1. **Reports → Epics (`jira:projectPage` — *ChangeLens Epic Reports*):** rolls up readiness across up to **12 Epics** in a project, traversing each Epic's child tickets (`parent = EPIC`), linked tickets and Confluence pages. Each Epic has a rule-based **release brief**: what changed, what needs a decision, who owns validation.
+1. **Reports → Epics (`jira:projectPage` — *ImpactTrail Epic Reports*):** rolls up readiness across up to **12 Epics** in a project, traversing each Epic's child tickets (`parent = EPIC`), linked tickets and Confluence pages. Each Epic has a rule-based **release brief**: what changed, what needs a decision, who owns validation.
 2. **Ticket and single Epic (`jira:issuePanel`, `jira:issueAction`):** the same analysis on one work item, with the AI assistant and human-confirmed follow-up creation.
 
 ---
@@ -92,10 +92,10 @@ The dotted line is the only path that leaves Atlassian. It is used only when an 
 
 | Module | Key | Where it appears | Purpose |
 | --- | --- | --- | --- |
-| `jira:projectPage` | `changelens-epic-report` | Project sidebar (**ChangeLens Epic Reports**) | Epic readiness matrix, release brief, drill-down, inline follow-ups |
+| `jira:projectPage` | `changelens-epic-report` | Project sidebar (**ImpactTrail Epic Reports**) | Epic readiness matrix, release brief, drill-down, inline follow-ups |
 | `jira:issuePanel` | `changelens-panel` | Center column, added from **Add apps** | Single-item analysis, AI assistant, follow-ups |
-| `jira:issueAction` | `changelens-action` | Top-right `•••` menu → **ChangeLens Impact Review** | Same panel in a modal |
-| `jira:globalPage` | `changelens-setup` | **Apps → ChangeLens Demo Setup** | Dry-run, user-confirmed demo seeder |
+| `jira:issueAction` | `changelens-action` | Top-right `•••` menu → **ImpactTrail Impact Review** | Same panel in a modal |
+| `jira:globalPage` | `changelens-setup` | **Apps → ImpactTrail Demo Setup** | Dry-run, user-confirmed demo seeder |
 | `function` | `resolver` | Forge backend | Context checks, orchestration, current-user API calls |
 | `remotes` | `gemini-api` | Outbound only | The single external host the app may call |
 
@@ -108,7 +108,7 @@ Jira controls the toolbar next to **Create**; Forge cannot add a button there. T
 ### 3.1 Rule-based analysis (Epic or ticket)
 
 ```text
-[Epic Reports sidebar]            OR            [Single issue / Epic: ChangeLens]
+[Epic Reports sidebar]            OR            [Single issue / Epic: ImpactTrail]
           │
           ▼
  1. DISCOVER ROOT(S)
@@ -143,7 +143,7 @@ Jira controls the toolbar next to **Create**; Forge cannot add a button there. T
     └── Fix the source, click Re-analyze or Refresh, and the finding clears from fresh data
 ```
 
-An assigned validation ticket means someone is responsible. ChangeLens does not check that a test ran or passed, and it does not check deployment status.
+An assigned validation ticket means someone is responsible. ImpactTrail does not check that a test ran or passed, and it does not check deployment status.
 
 ### 3.2 Sequence: analyze, follow up, re-analyze
 
@@ -310,7 +310,7 @@ See [AI_SETUP.md](AI_SETUP.md) for the `.env` workflow and how to rotate the key
 
 ## 7. Demo Walkthrough (about 2 minutes)
 
-1. **Portfolio:** open **ChangeLens Epic Reports**. Point to the summary (Epics tracked, Need review, Aligned, Partial, Sources checked), then use **View details** on an Epic and show the release brief.
+1. **Portfolio:** open **ImpactTrail Epic Reports**. Point to the summary (Epics tracked, Need review, Aligned, Partial, Sources checked), then use **View details** on an Epic and show the release brief.
 2. **Finding:** on `CORP-EPIC-01` (`MT103V2 → ISO20022MX4`), show the unassigned SWIFT CBPR+ soak-test ticket, then open the Treasury reconciliation test plan and `RFC-412` to show both still reference `MT103V2`.
 3. **AI explanation** (key configured): click **Ask AI** on an expanded finding, then **Explain this finding**, confirm the one-time consent prompt, and show the answer and its cited sources. Open **Create follow-up…** and click **Draft with AI** to show the filled draft.
 4. **Human confirmation:** edit the draft, click **Create follow-up**, then open the new linked ticket.

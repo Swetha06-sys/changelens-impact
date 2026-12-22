@@ -13,13 +13,15 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const arg = (n, d) => { const i = process.argv.indexOf(`--${n}`); return i < 0 ? d : (process.argv[i + 1]?.startsWith("--") || process.argv[i + 1] === undefined ? true : process.argv[i + 1]); };
 const FPS = Number(arg("fps", 30));
 const AUDIO_DIR = path.resolve(here, arg("audio", "audio"));
+const ONLY = arg("only", "") ? String(arg("only")).split(",") : null;
+const NAME = arg("name", "changelens-demo");
 const OUT = path.join(here, "out");
 const MAX_SECONDS = 175; // hard guard: submission limit is 3:00
 const PAD = 0.7; // seconds of breathing room after each scene's voice line
 const MIN_SCENE = 4;
 fs.mkdirSync(OUT, { recursive: true });
 
-const narration = JSON.parse(fs.readFileSync(path.join(here, "narration.json"), "utf8"));
+const narration = JSON.parse(fs.readFileSync(path.join(here, "narration.json"), "utf8")).filter((s) => !ONLY || ONLY.includes(s.id));
 
 function audioFor(id) {
   for (const ext of ["mp3", "wav", "m4a"]) {
@@ -75,7 +77,7 @@ if (arg("stills", false)) {
   process.exit(0);
 }
 
-const silent = path.join(OUT, "video-silent.mp4");
+const silent = path.join(OUT, `${NAME}-silent.mp4`);
 const enc = spawn(ffmpegPath, ["-y", "-f", "image2pipe", "-framerate", String(FPS), "-c:v", "mjpeg", "-i", "-", "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p", "-movflags", "+faststart", silent], { stdio: ["pipe", "ignore", "ignore"] });
 const frames = Math.round(total * FPS);
 const t0 = Date.now();
@@ -96,10 +98,10 @@ if (!haveAllAudio) {
 }
 
 // Mix per-scene voice lines at their scene start (+0.15s)
-const final = path.join(OUT, "changelens-demo.mp4");
+const final = path.join(OUT, `${NAME}.mp4`);
 const inputs = ["-i", silent, ...timeline.flatMap((s) => ["-i", s.file])];
 const filters = timeline.map((s, i) => `[${i + 1}:a]adelay=${Math.round((s.start + 0.15) * 1000)}:all=1[a${i}]`).join(";");
 const mix = timeline.map((_, i) => `[a${i}]`).join("") + `amix=inputs=${timeline.length}:normalize=0,apad[aout]`;
-const r = spawnSync(ffmpegPath, ["-y", ...inputs, "-filter_complex", `${filters};${mix}`, "-map", "0:v", "-map", "[aout]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-t", total.toFixed(2), final], { encoding: "utf8" });
+const r = spawnSync(ffmpegPath, ["-y", ...inputs, "-filter_complex", `${filters};${mix}`, "-map", "0:v", "-map", "[aout]", "-c:v", "copy", "-c:a", "aac", "-ar", "48000", "-ac", "2", "-b:a", "192k", "-t", total.toFixed(2), final], { encoding: "utf8" });
 if (r.status !== 0) { console.error(r.stderr.slice(-2000)); process.exit(1); }
 console.log(`final: ${final}  length ${durationOf(final).toFixed(1)}s`);

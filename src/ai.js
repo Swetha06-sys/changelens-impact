@@ -264,7 +264,7 @@ async function runAi(deps, kind, args = {}) {
   const tier = env.AI_TIER === "paid" ? "paid" : "free";
   if (tier === "free" && !assessment.root?.demoSeed)
     throw new Error(
-      "Free-tier AI is limited to ChangeLens demo items (label changelens-demo-seed), because the provider may use free-tier content to improve its products. Use a paid key for other data.",
+      "Free-tier AI is limited to ImpactTrail demo items (label changelens-demo-seed), because the provider may use free-tier content to improve its products. Use a paid key for other data.",
     );
   const evidence = assessment.evidence || [];
   let finding = null;
@@ -401,7 +401,7 @@ async function runGaps(deps) {
   const tier = env.AI_TIER === "paid" ? "paid" : "free";
   if (tier === "free" && !assessment.root?.demoSeed)
     throw new Error(
-      "Free-tier AI is limited to ChangeLens demo items (label changelens-demo-seed), because the provider may use free-tier content to improve its products. Use a paid key for other data.",
+      "Free-tier AI is limited to ImpactTrail demo items (label changelens-demo-seed), because the provider may use free-tier content to improve its products. Use a paid key for other data.",
     );
   const evidence = assessment.evidence || [];
   const model = env.OPENAI_MODEL || DEFAULT_MODEL;

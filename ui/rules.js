@@ -1,4 +1,4 @@
-// Human-readable wording for the deterministic rules, shared by every ChangeLens page.
+// Human-readable wording for the deterministic rules, shared by every ImpactTrail page.
 export const RULE_META = {
   VALIDATION_OWNER_MISSING: {
     title: "Validation owner missing",
@@ -28,7 +28,7 @@ export const RULE_META = {
     title: "Artifact role check",
     badge: "CONTEXT",
     category: "Linked Source",
-    why: "Linked item provides general context or is missing a recognized ChangeLens role marker.",
+    why: "Linked item provides general context or is missing a recognized ImpactTrail role marker.",
     howToResolve:
       "Add a supported role marker if automated checking is desired.",
   },

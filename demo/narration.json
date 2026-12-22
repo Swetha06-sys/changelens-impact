@@ -2,7 +2,7 @@
   {
     "id": "s1",
     "title": "Title",
-    "text": "ChangeLens. A change impact review, built on Atlassian Forge."
+    "text": "ImpactTrail AI. A change impact review, built on Atlassian Forge."
   },
   {
     "id": "s2",
@@ -12,7 +12,7 @@
   {
     "id": "s3",
     "title": "Analyze",
-    "text": "ChangeLens adds a panel right on the Jira issue. One click on Analyze, and it reads the linked issues and Confluence pages the user can already access."
+    "text": "ImpactTrail AI adds a panel right on the Jira issue. One click on Analyze, and it reads the linked issues and Confluence pages the user can already access."
   },
   {
     "id": "s4",
@@ -27,7 +27,7 @@
   {
     "id": "s6",
     "title": "AI-found gaps",
-    "text": "Then, optionally, ChangeLens asks Gemini to look for gaps the rules cannot. Nothing is sent until the user consents. The AI proposes a gap with word for word quotes. ChangeLens checks that every quote really appears in its source, and a second AI pass reviews it. Here it caught a conflict: the change says eighty-five degrees, while the test plan only goes to seventy. It is labelled unverified, found by AI, not by a rule."
+    "text": "Then, optionally, ImpactTrail AI asks Gemini to look for gaps the rules cannot. Nothing is sent until the user consents. The AI proposes a gap with word for word quotes. ImpactTrail AI checks that every quote really appears in its source, and a second AI pass reviews it. Here it caught a conflict: the change says eighty-five degrees, while the test plan only goes to seventy. It is labelled unverified, found by AI, not by a rule."
   },
   {
     "id": "s7",
@@ -37,11 +37,11 @@
   {
     "id": "s8",
     "title": "Trust",
-    "text": "Trust is the design. The AI never writes to Jira. Quotes must exist in the source. Anything ChangeLens cannot read is reported as unable to verify, never as a pass. And it never certifies a change as safe."
+    "text": "Trust is the design. The AI never writes to Jira. Quotes must exist in the source. Anything ImpactTrail AI cannot read is reported as unable to verify, never as a pass. And it never certifies a change as safe."
   },
   {
     "id": "s9",
     "title": "Outro",
-    "text": "ChangeLens. Catch what an engineering change leaves behind, before it ships."
+    "text": "ImpactTrail AI. Catch what an engineering change leaves behind, before it ships."
   }
 ]

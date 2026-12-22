@@ -205,7 +205,7 @@ test("Free tier refuses non-demo data before any request; paid tier allows it", 
   free.deps.assess = async () => ({ ...assessment, root: { demoSeed: false } });
   await assert.rejects(
     () => runAi(free.deps, "ask", { question: "Hello?" }),
-    /limited to ChangeLens demo items/,
+    /limited to ImpactTrail demo items/,
   );
   assert.equal(free.calls.length, 0);
   assert.equal(free.kv.size, 0);

@@ -12,7 +12,7 @@ In engineering teams, a change lives in one Jira ticket or Epic while its test p
 
 ## What it does
 
-Open a ticket or Epic and ChangeLens reads the linked work and pages as the current user. It reports three kinds of verifiable gaps:
+Open a ticket or Epic and ImpactTrail reads the linked work and pages as the current user. It reports three kinds of verifiable gaps:
 
 - a test plan that references an older revision,
 - an approved decision that references an older revision,
@@ -22,7 +22,7 @@ Every finding shows its evidence and links to its source. Missing or unreadable 
 
 An Epic gets the same panel with its child and linked issues, plus an Epic report page that rolls up readiness across a project.
 
-An optional AI assistant looks for gaps the fixed rules cannot catch (for example a test plan whose limits conflict with the change's stated values). Each suggested gap must quote two different sources word for word; ChangeLens checks the quotes exist and a second AI pass reviews them, and the result is still labelled an unverified suggestion. The assistant also explains a finding, answers a question about one finding or the whole change, suggests extra review points and drafts ticket text. It uses only the supplied evidence, cites its sources, is labelled as not a verified conclusion, asks for consent before sending anything, and never changes Jira.
+An optional AI assistant looks for gaps the fixed rules cannot catch (for example a test plan whose limits conflict with the change's stated values). Each suggested gap must quote two different sources word for word; ImpactTrail checks the quotes exist and a second AI pass reviews them, and the result is still labelled an unverified suggestion. The assistant also explains a finding, answers a question about one finding or the whole change, suggests extra review points and drafts ticket text. It uses only the supplied evidence, cites its sources, is labelled as not a verified conclusion, asks for consent before sending anything, and never changes Jira.
 
 ## How we built it
 

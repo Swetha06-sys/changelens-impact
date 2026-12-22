@@ -311,7 +311,7 @@ test("With no Epics the page offers demo Epics and creates them only after confi
       () => /AI assistant is ready on these demo Epics/.test(t.text()),
       "notice",
     );
-    assert.match(t.text(), /ChangeLens button next to Create/);
+    assert.match(t.text(), /ImpactTrail button next to Create/);
   } finally {
     t.close();
   }
@@ -369,7 +369,7 @@ test("Demo setup uses the shared header and creates items only after Confirm & C
       () => /AI assistant is ready on these items/.test(t.text()),
       "pointer",
     );
-    assert.match(t.text(), /ChangeLens button next to Create/);
+    assert.match(t.text(), /ImpactTrail button next to Create/);
     assert.match(t.text(), /Open DEMO-9 in Jira/);
   } finally {
     t.close();

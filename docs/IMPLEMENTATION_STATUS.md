@@ -3,7 +3,7 @@
 **Core app deployed to production (version 4.14.0) and installed on the owner's personal Atlassian site (Jira required, Confluence connected). AI enabled.**
 
 - **App ID:** `ari:cloud:ecosystem::app/2f029425-4583-41ea-aa94-076512081dec`
-- **Developer space:** `ChangeLens Personal`
+- **Developer space:** `ImpactTrail Personal`
 - **Installation:** `643d669f-383a-4ab6-b9bf-bb10aa5c3d1c` (production, up to date)
 - **Runs on Atlassian:** **not eligible**, because the manifest declares one outbound domain for the optional AI assistant.
 - **No installation link has been generated** for judges.

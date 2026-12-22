@@ -192,7 +192,7 @@ const SCENARIO_CATALOG = [
   },
   {
     code: "A",
-    prefix: "[ChangeLens Demo A]",
+    prefix: "[ImpactTrail Demo A]",
     badge: "CLASSIC SPEC DEMO · 3 FINDINGS",
     title: "Battery Cooling Sensor (Rev A → Rev B)",
     pitch:
@@ -221,7 +221,7 @@ const SCENARIO_CATALOG = [
   },
   {
     code: "B",
-    prefix: "[ChangeLens Demo B]",
+    prefix: "[ImpactTrail Demo B]",
     badge: "CLASSIC CLEAN BASELINE · 0 FINDINGS",
     title: "Cabin Pressure Sensor (Rev B → Rev C)",
     pitch:
@@ -471,7 +471,7 @@ async function executeSeed(api, actor, p) {
 
   if (target.existing.length > 0 && p.allowDuplicate !== true) {
     throw new Error(
-      "Existing ChangeLens demo issues were found in this project. Check the duplicate confirmation box if you want another set.",
+      "Existing ImpactTrail demo issues were found in this project. Check the duplicate confirmation box if you want another set.",
     );
   }
 

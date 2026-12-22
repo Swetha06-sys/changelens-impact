@@ -219,7 +219,7 @@ test("Free tier refuses non-demo items before any request, and AI off makes no r
   });
   await assert.rejects(
     () => runGaps(free.deps),
-    /limited to ChangeLens demo items/,
+    /limited to ImpactTrail demo items/,
   );
   assert.equal(free.calls.length, 0);
   const off = setup([{}]);

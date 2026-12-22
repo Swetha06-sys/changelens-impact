@@ -13,7 +13,7 @@ import {
 export function consentText(status) {
   return status?.tier === "paid"
     ? "Excerpts of this change and the linked sources you can access will be sent to Google Gemini."
-    : "Free-tier key: AI runs only on ChangeLens demo items (label changelens-demo-seed), because Google may use free-tier content to improve its products. Excerpts of this change and its linked sources will be sent to Google Gemini.";
+    : "Free-tier key: AI runs only on ImpactTrail demo items (label changelens-demo-seed), because Google may use free-tier content to improve its products. Excerpts of this change and its linked sources will be sent to Google Gemini.";
 }
 
 export function useAi() {
@@ -272,12 +272,12 @@ export function AiSection({
     <section
       id="ai-assistant"
       className="cl-surface cl-rv-ai"
-      aria-label="Ask ChangeLens AI"
+      aria-label="Ask ImpactTrail AI"
     >
       <div className="cl-section-header">
         <div>
           <span className="cl-kicker">AI ASSISTANT · OPTIONAL</span>
-          <h2>Ask ChangeLens AI</h2>
+          <h2>Ask ImpactTrail AI</h2>
         </div>
         {status?.enabled && (
           <span className="cl-badge cl-badge-neutral">

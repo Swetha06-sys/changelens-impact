@@ -27,7 +27,7 @@ async function resolveTargetIssueId(context, payload) {
   const requestedId =
     payload?.rootIssueId != null ? String(payload.rootIssueId) : "";
   if (!validId(requestedId)) {
-    throw new Error("Open ChangeLens from a Jira issue or select an Epic.");
+    throw new Error("Open ImpactTrail from a Jira issue or select an Epic.");
   }
   const extProjectId =
     context.extension?.project?.id != null
@@ -45,12 +45,12 @@ async function resolveTargetIssueId(context, payload) {
 function define(name, run) {
   resolver.define(name, async ({ context, payload }) => {
     if (!context.accountId)
-      throw new Error("Open ChangeLens while signed in to Jira.");
+      throw new Error("Open ImpactTrail while signed in to Jira.");
     try {
       const id = await resolveTargetIssueId(context, payload ?? {});
       return await run(context.accountId, id, payload ?? {});
     } catch (e) {
-      console.error("[ChangeLens]", name, e?.status || "ERR", e?.message || "");
+      console.error("[ImpactTrail]", name, e?.status || "ERR", e?.message || "");
       if (e.status) throw new Error(readFailure(e), { cause: e });
       throw e;
     }
@@ -60,11 +60,11 @@ function define(name, run) {
 function defineGlobal(name, run) {
   resolver.define(name, async ({ context, payload }) => {
     if (!context.accountId)
-      throw new Error("Sign in to Atlassian to use ChangeLens.");
+      throw new Error("Sign in to Atlassian to use ImpactTrail.");
     try {
       return await run(context.accountId, context, payload ?? {});
     } catch (e) {
-      console.error("[ChangeLens]", name, e?.status || "ERR", e?.message || "");
+      console.error("[ImpactTrail]", name, e?.status || "ERR", e?.message || "");
       if (e.status) throw new Error(readFailure(e), { cause: e });
       throw e;
     }

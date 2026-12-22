@@ -1,21 +1,21 @@
 modules:
   jira:issuePanel:
     - key: changelens-panel
-      title: ChangeLens
+      title: ImpactTrail
       icon: resource:panel;lens.svg
       resource: panel
       resolver:
         function: resolver
   jira:issueAction:
     - key: changelens-action
-      title: ChangeLens Impact Review
+      title: ImpactTrail Impact Review
       viewportSize: xlarge
       resource: panel
       resolver:
         function: resolver
   jira:projectPage:
     - key: changelens-epic-report
-      title: ChangeLens Epic Reports
+      title: ImpactTrail Epic Reports
       icon: resource:panel;lens.svg
       layout: blank
       resource: panel
@@ -23,7 +23,7 @@ modules:
         function: resolver
   jira:globalPage:
     - key: changelens-setup
-      title: ChangeLens Demo Setup
+      title: ImpactTrail Demo Setup
       icon: resource:panel;lens.svg
       resource: panel
       resolver:

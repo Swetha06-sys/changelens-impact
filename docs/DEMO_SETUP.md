@@ -2,7 +2,7 @@
 
 ## Recommended: the in-app wizard
 
-1. In Jira, open **Apps → ChangeLens Demo Setup** (or the project sidebar item **ChangeLens Epic Reports → Create demo Epics**).
+1. In Jira, open **Apps → ImpactTrail Demo Setup** (or the project sidebar item **ImpactTrail Epic Reports → Create demo Epics**).
 2. Choose the Jira project, Confluence space, issue type and link type. The wizard shows a dry-run plan first and creates nothing until you confirm.
 3. Pick a pack. Available fictional content:
    - **Technical Engineering Pack (T1–T4):** payment-webhook signing, PostgreSQL partitioning, CAN-FD firmware, Envoy mTLS.

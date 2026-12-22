@@ -443,7 +443,7 @@ export function ChangeLensPanel({ onAfterMutation = undefined } = {}) {
               <div className="cl-info-banner">
                 <Info size={15} />
                 <span>
-                  ChangeLens locks each confirmed follow-up using Forge KVS (
+                  ImpactTrail locks each confirmed follow-up using Forge KVS (
                   <code>FAIL_IF_EXISTS</code>) so accidental double-clicks won’t
                   create duplicate tasks. If issue linking fails after creation,
                   you can retry linking without creating a second ticket.
@@ -686,7 +686,7 @@ export function ChangeLensPanel({ onAfterMutation = undefined } = {}) {
           <div>
             <strong>Change details unavailable</strong>
             <p>
-              ChangeLens could not find <code>Component</code>,{" "}
+              ImpactTrail could not find <code>Component</code>,{" "}
               <code>Current Revision</code> or <code>Proposed Revision</code>{" "}
               lines in this issue&apos;s description. Revision checks will show
               as unable to verify; add those lines and analyze again.
@@ -973,7 +973,7 @@ export function ChangeLensPanel({ onAfterMutation = undefined } = {}) {
                   "Review the quoted sources and decide whether to act."}
               </p>
               <p className="cl-rv-note">
-                Found by AI, not by a rule. ChangeLens checked that both quotes
+                Found by AI, not by a rule. ImpactTrail checked that both quotes
                 exist in their sources; confirm the conflict yourself.
               </p>
               <div className="cl-finding-actions">
@@ -1083,7 +1083,7 @@ export function ChangeLensPanel({ onAfterMutation = undefined } = {}) {
                   ? "A second AI pass reviewed each gap. "
                   : "Not independently reviewed. "
                 : ""}
-              ChangeLens checked that every quote appears word for word in its
+              ImpactTrail checked that every quote appears word for word in its
               source
               {discarded
                 ? `; ${dropped.unverifiedQuotes} suggestion(s) with unmatched quotes and ${dropped.rejectedByReview} rejected on review were discarded`
@@ -1153,7 +1153,7 @@ export function ChangeLensPanel({ onAfterMutation = undefined } = {}) {
           <div className="cl-eyebrow-row">
             <span className="cl-brand-chip">
               <Sparkles size={13} aria-hidden="true" />
-              ChangeLens
+              ImpactTrail
             </span>
             <span id="key" className="cl-key-chip">
               {issueKey}
@@ -1172,7 +1172,7 @@ export function ChangeLensPanel({ onAfterMutation = undefined } = {}) {
             type="button"
             onClick={() => setShowGuide((v) => !v)}
             aria-expanded={showGuide}
-            title="How ChangeLens works"
+            title="How ImpactTrail works"
             className="cl-btn cl-btn-ghost"
           >
             <BookOpen size={15} aria-hidden="true" />
@@ -1186,12 +1186,12 @@ export function ChangeLensPanel({ onAfterMutation = undefined } = {}) {
       {showGuide && (
         <section
           className="cl-surface cl-guide-drawer"
-          aria-label="How ChangeLens works"
+          aria-label="How ImpactTrail works"
         >
           <div className="cl-section-header">
             <div>
               <span className="cl-kicker">PLAIN-ENGLISH GUIDE</span>
-              <h2>What ChangeLens checks in 3 simple steps</h2>
+              <h2>What ImpactTrail checks in 3 simple steps</h2>
             </div>
             <button
               type="button"
@@ -1258,7 +1258,7 @@ export function ChangeLensPanel({ onAfterMutation = undefined } = {}) {
               : "Check this change against its linked sources"}
           </h2>
           <p>
-            ChangeLens compares the proposed revision with linked Jira issues
+            ImpactTrail compares the proposed revision with linked Jira issues
             and referenced Confluence pages, then lists what needs a decision.
           </p>
           {analyzeButton()}
@@ -1457,7 +1457,7 @@ export function ChangeLensPanel({ onAfterMutation = undefined } = {}) {
                   <strong>{passedCount}</strong> checks aligned.
                 </p>
                 <p className="cl-coverage-meta">
-                  ChangeLens runs as <b>your Atlassian user</b>. A restricted or
+                  ImpactTrail runs as <b>your Atlassian user</b>. A restricted or
                   incomplete source is reported as unable to verify, never as
                   passing.
                 </p>
@@ -1610,7 +1610,7 @@ export function ChangeLensPanel({ onAfterMutation = undefined } = {}) {
         <span>
           Coverage is limited to accessible direct Jira issue links and
           explicitly listed Confluence page IDs (up to 12 per source type).
-          Findings support human engineering review; ChangeLens never certifies
+          Findings support human engineering review; ImpactTrail never certifies
           safety or approves a change.
         </span>
       </footer>

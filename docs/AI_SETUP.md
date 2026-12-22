@@ -1,6 +1,6 @@
 # AI assistant setup (OpenAI-compatible endpoint, Google Gemini)
 
-The AI assistant is **optional**. With no key set, ChangeLens makes no AI calls and the rule-based findings work as before.
+The AI assistant is **optional**. With no key set, ImpactTrail makes no AI calls and the rule-based findings work as before.
 
 **Current state (December 17, 2026):** AI is **on** in production. The key is in `.env` and was pushed to Forge with `npm run env:sync`.
 
@@ -9,12 +9,12 @@ The AI assistant is **optional**. With no key set, ChangeLens makes no AI calls 
 | Action | Where | Writes to Jira? |
 |---|---|---|
 | Explain this finding | AI assistant section, with a finding selected (or **Ask AI** on a finding) | No |
-| **AI-found gaps** | Runs automatically after **Analyze impact**, once you confirm the consent prompt (re-analyzing runs it again) | No. Read-only; uses **two** AI calls (propose, then review), both counted against the daily limit. Each gap must quote two different sources word for word, and ChangeLens checks the quotes exist. |
+| **AI-found gaps** | Runs automatically after **Analyze impact**, once you confirm the consent prompt (re-analyzing runs it again) | No. Read-only; uses **two** AI calls (propose, then review), both counted against the daily limit. Each gap must quote two different sources word for word, and ImpactTrail checks the quotes exist. |
 | Suggest extra risks | AI assistant section, with "The entire change" selected | No |
 | Ask a question | AI assistant section, about the entire change or one selected finding | No |
 | Draft with AI | Inside the follow-up form | No. It only fills the editable fields. A ticket is created only when you click **Create follow-up**. |
 
-Every AI answer is labeled as AI-generated. The model may cite only the numbered sources ChangeLens sends it (S0, S1, ...). Any claim without a valid citation is dropped before you see it.
+Every AI answer is labeled as AI-generated. The model may cite only the numbered sources ImpactTrail sends it (S0, S1, ...). Any claim without a valid citation is dropped before you see it.
 
 ## Where the key lives: `.env`, pushed to Forge
 
@@ -23,7 +23,7 @@ You keep the key and settings in **`.env`** in the project folder (git-ignored).
 Forge does **not** read `.env` itself, and the key is deliberately not compiled into the code that gets uploaded. A small command copies `.env` into Forge's encrypted environment variables:
 
 ```powershell
-cd "C:\Users\SDHANA16\OneDrive - azureford\Desktop\ChangeLens"
+cd "C:\Users\SDHANA16\OneDrive - azureford\Desktop\ImpactTrail"
 npm.cmd run env:sync      # push .env into the Forge production environment
 npm.cmd run env:deploy    # same, then redeploy so it takes effect
 ```
@@ -82,7 +82,7 @@ Both scripts never print the key.
 - **Cost.** A free-tier key is $0 with rate limits. A paid key bills your Google account; set a spend cap at Google too. The in-app daily limit is a backstop, and its counter is best-effort, not atomic.
 - **Shared key.** Everyone who uses the installation spends from this key, including judges.
 - **Runs on Atlassian.** Outbound access to `generativelanguage.googleapis.com` makes the app ineligible for that badge.
-- **Provider busy.** If Google returns 503, ChangeLens retries once, then shows "The AI model is busy right now". Try again in a minute.
+- **Provider busy.** If Google returns 503, ImpactTrail retries once, then shows "The AI model is busy right now". Try again in a minute.
 - **Prompt injection.** Source text is quoted and the model is told not to obey it, which lowers but does not eliminate the risk of a model following planted text. AI output never writes to Jira.
 
 ## Not covered
